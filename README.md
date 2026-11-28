@@ -31,8 +31,9 @@ $ .venv/bin/python tooling/common/check_kind_namespacing.py
 All catalog extensions are namespaced correctly.
 ```
 
-The full check suite (Python, Go, emitter tests) is in [CONTRIBUTING.md](CONTRIBUTING.md); see
-[local validation](docs/local-validation.md).
+Next step: when you change an extension under `catalog/`, run the full check suite before opening a PR
+(CI runs the same commands): the exact commands are in [CONTRIBUTING.md](CONTRIBUTING.md), with the
+rationale in [local validation](docs/local-validation.md).
 
 ## What's here
 

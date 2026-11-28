@@ -16,12 +16,15 @@ Expected output: `All catalog extensions are namespaced correctly.`
 
 ## Full check suite
 
-CI runs `.github/workflows/tests.yml` and the emitter jobs. The same commands locally (Python 3.12 with the
-pinned tooling, Go as pinned in each `go.mod`) are listed in [CONTRIBUTING.md](../CONTRIBUTING.md).
+Before opening a PR that touches `catalog/` or `tooling/`, run the full suite: CI runs the same commands in
+`.github/workflows/tests.yml` and the emitter jobs, so a green local run means a green CI run. The exact
+commands (Python 3.12 with the pinned tooling, Go as pinned in each `go.mod`) are listed in
+[CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Validating extensions with the profiler
 
-From a sibling `go-rc-profiler` checkout:
+To check the catalog with the profiler's own extension validator (in addition to the repo checks above),
+run this from a sibling `go-rc-profiler` checkout:
 
 ```sh
 cd ../go-rc-profiler
