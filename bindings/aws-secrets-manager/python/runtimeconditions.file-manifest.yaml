@@ -1,0 +1,13 @@
+apiVersion: runtimeconditions.io/file-manifest/v1alpha1
+kind: RuntimeConditionsFileManifest
+files:
+    MANIFEST.in: d51e89c4c7c5e16c06d543c7aac32df945dd4f536e578b6ad089b68a6f489fca
+    README.md: 755f7f461447be0032a1a9f5692a0aadf5d418576568d23d42c0a0493234add1
+    pyproject.toml: 8f3e4ad84e143740f9268662d50207ca0c63bb13b725a31aaa786af60bc2c9c9
+    src/runtimeconditions_aws_secrets_manager/__init__.py: aeece216ea47054d1e37a90fe957c05a4f7c90231e6642de6ebc2baeba927517
+    src/runtimeconditions_aws_secrets_manager/bindings.py: 08519783d205ba4f97c29a15beb3e8e167ebc43f166639cc0a0c98d542ff99ac
+    src/runtimeconditions_aws_secrets_manager/py.typed: e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+    src/runtimeconditions_aws_secrets_manager/runtimeconditions.binding-model.yaml: c4ffd7968597311e9f51121afce9f10673e3db7a5aae461fc2cdf85646815272
+    src/runtimeconditions_aws_secrets_manager/runtimeconditions.binding-release.yaml: 1db6447be43fc25b0a6be308a5756fe26f9864b05c9a31f034153790c64ed779
+    src/runtimeconditions_aws_secrets_manager/runtimeconditions.bindings.yaml: 33979440c026696babb04cb260045fb973a60edba6bdad0025786da5db9cfffa
+    src/runtimeconditions_aws_secrets_manager/runtimeconditions.extension.yaml: be4a7c52c2384cc3f24a3e5daf84c78da91d6188df425411f0d4c6e5b8ec694b

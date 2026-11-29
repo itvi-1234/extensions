@@ -1,0 +1,10 @@
+apiVersion: runtimeconditions.io/file-manifest/v1alpha1
+kind: RuntimeConditionsFileManifest
+files:
+    README.md: f473f54535dc17ade113cd7e1c8316e02f68267bcf920f89524cd6b7687e65c9
+    bindings.go: 6c53b4e36597a278ebb118d968ec60059740c53c159406a50b5439edd6948047
+    go.mod: b4e78b3701e3ca627ef63967b37e71d3968507f5e0f54b83e21b4ca5b782787c
+    runtimeconditions.binding-model.yaml: c4ffd7968597311e9f51121afce9f10673e3db7a5aae461fc2cdf85646815272
+    runtimeconditions.binding-release.yaml: dcac8d3f60d5819cb367e25be1542d12e06e80b63c12b24b94deb06374b27933
+    runtimeconditions.bindings.yaml: ca4dfa82459145a8f12747a6c763646780be7aa03b1e91ea0e22ecb1946848f9
+    runtimeconditions.extension.yaml: be4a7c52c2384cc3f24a3e5daf84c78da91d6188df425411f0d4c6e5b8ec694b

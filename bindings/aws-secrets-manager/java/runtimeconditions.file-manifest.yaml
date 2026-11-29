@@ -1,0 +1,25 @@
+apiVersion: runtimeconditions.io/file-manifest/v1alpha1
+kind: RuntimeConditionsFileManifest
+files:
+    README.md: 19230c235a78d6d8bdaf5cf8740ab73eed012d149983ba0c24a382b39342fc8d
+    pom.xml: 498e122522d68f9e667d0df117214cb6d165a809b3ad458fe30942a01b24ff75
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/AwsSecretsManagerField.java: 4dea84d01cbdf841f994e9fcf49b37c4ff591d07ee09aa7d5ae7dcb028651703
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/Batch.java: f9a4a8d52736cf324db801375b940c39cc0da4095b0dc75308a6aca0644d437f
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/BatchOperations.java: ce0b8ca8f8fde91dbf4a778dd8705239f63a423edcfc38f71e6290bf6ff063a2
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/BatchOperationsItem.java: 08680daa3151726b4195bf81bcf240b9a43c3463c28aeffd5d759de8cf5ae884
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/BatchOperationsItemName.java: 968deb7da34c61ee9a6522221e6253c8d7410e8b0525b6e8ea75f82ed1bd6ca1
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/Bindings.java: d9ae774a966631803cdfc54d35493e689770a402731c607b5b70ffa4fc886f7b
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/Declaration.java: 522c6f6b288ec744344768280a0268212178a6aefeca17179be5f36afcbdd207
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/Secret.java: 40546d7a28847f3a29a86d93dd2023baa3d14727f09fcb1f56905ea5e8eedecc
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/SecretName.java: 4b35fd9c4bd3d9eee6694a6b1fa963dba874e2d2ba57f3d25b51112a15e3b3a5
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/SecretOperations.java: 1723961eaa7e0bd572aa4e44d8f623f6e012a7d269dc6f82babeb212b61d1233
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/SecretOperationsItem.java: a71988e38461810a0c9187b4aa848d4e5f2eb760835d557ad07c46183556f09d
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/SecretOperationsItemName.java: d9086ef86cb8d132126ee9738f38cead6cdbf8dfedb43b8013377b533f290bd3
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/Service.java: d936dce61160613aa3085e43c3eed9b2a7d31c4161b65437f9d06061b45f4618
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/ServiceOperations.java: 2946dcd348cbb0bde592b61dac9b71f5fbf95c56be1a58e6f0de411382870f30
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/ServiceOperationsItem.java: 51d9d70038228c73d4bc1f085b8a611c1ef7f445d39fd44ff49f226f0104d248
+    src/main/java/io/runtimeconditions/bindings/awssecretsmanager/ServiceOperationsItemName.java: 49d089a1c07a6411d3067d17df50ce16bd955392ccc9b084b29e6dddd29abc73
+    src/main/resources/runtimeconditions/runtimeconditions.binding-model.yaml: c4ffd7968597311e9f51121afce9f10673e3db7a5aae461fc2cdf85646815272
+    src/main/resources/runtimeconditions/runtimeconditions.bindings.yaml: e0f7b4dfa7e2d0431fee47ed2b8b1daa63c7d05b4df217d109541a17122cb56c
+    src/main/resources/runtimeconditions/runtimeconditions.extension.yaml: be4a7c52c2384cc3f24a3e5daf84c78da91d6188df425411f0d4c6e5b8ec694b
+    src/main/resources/runtimeconditions/runtimeconditions.file-manifest.yaml: be8fd809d6d353d519a45e224aae114b9dcbbb191906ba699c74d0175967c4ba

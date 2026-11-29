@@ -1,0 +1,1207 @@
+apiVersion: runtimeconditions.io/binding-model/v1alpha1
+kind: RuntimeConditionsBindingModel
+metadata:
+    semanticSha256: 3e16924335817bc4940347c94957e390524b844f2d2567ef0eb68829fb0e4af2
+    normalizer:
+        name: rc-binding-model
+        version: 0.1.0
+        sha256: de7ebd0d2df1f49f086808c1ce471ecf1db02030f83d491ad181352ed93356a7
+coreProfileSchema:
+    id: https://runtimeconditions.io/schemas/profile/0.4.0/runtimeconditions.profile.schema.yaml
+    version: 0.4.0
+    semanticSha256: ed447dccefd7507d905b0b6177b1386d8ee96a1d053b731939a9a7ae973d5af1
+rootExtension:
+    id: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+    version: 0.1.0
+    semanticSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+extensions:
+    - id: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+      version: 0.1.0
+      semanticSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+      description: Declares the AWS Secrets Manager API operations a workload needs to call.
+vocabulary:
+    owners:
+        - coordinate: field-domain:aws.secrets_manager:batch:interface.operations[].name:"BatchGetSecretValue"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: batch
+          path: interface.operations[].name
+          value: BatchGetSecretValue
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"AssociateCrossAccountReplica"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: AssociateCrossAccountReplica
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"CancelRotateSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: CancelRotateSecret
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"DeleteResourcePolicy"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: DeleteResourcePolicy
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"DeleteSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: DeleteSecret
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"DescribeSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: DescribeSecret
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"DisassociateCrossAccountReplica"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: DisassociateCrossAccountReplica
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"GetResourcePolicy"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: GetResourcePolicy
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"GetSecretValue"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: GetSecretValue
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"ListResourcePolicies"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: ListResourcePolicies
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"ListSecretVersionIds"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: ListSecretVersionIds
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"PutResourcePolicy"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: PutResourcePolicy
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"PutSecretValue"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: PutSecretValue
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"RemoveRegionsFromReplication"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: RemoveRegionsFromReplication
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"ReplicateSecretToRegions"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: ReplicateSecretToRegions
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"RestoreSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: RestoreSecret
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"RotateSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: RotateSecret
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"StopReplicationToReplica"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: StopReplicationToReplica
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"TagResource"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: TagResource
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"UntagResource"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: UntagResource
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"UpdateSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: UpdateSecret
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name:"UpdateSecretVersionStage"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          value: UpdateSecretVersionStage
+        - coordinate: field-domain:aws.secrets_manager:service:interface.operations[].name:"CreateSecret"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          path: interface.operations[].name
+          value: CreateSecret
+        - coordinate: field-domain:aws.secrets_manager:service:interface.operations[].name:"GetRandomPassword"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          path: interface.operations[].name
+          value: GetRandomPassword
+        - coordinate: field-domain:aws.secrets_manager:service:interface.operations[].name:"ListSecrets"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          path: interface.operations[].name
+          value: ListSecrets
+        - coordinate: field-domain:aws.secrets_manager:service:interface.operations[].name:"ValidateResourcePolicy"
+          category: field-value
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          path: interface.operations[].name
+          value: ValidateResourcePolicy
+        - coordinate: interface-field:aws.secrets_manager:batch:operations
+          category: interface-field
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: batch
+          path: interface.operations
+        - coordinate: interface-field:aws.secrets_manager:secret:operations
+          category: interface-field
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations
+        - coordinate: interface-field:aws.secrets_manager:service:operations
+          category: interface-field
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          path: interface.operations
+        - coordinate: interface:aws.secrets_manager:batch
+          category: interface
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: batch
+        - coordinate: interface:aws.secrets_manager:secret
+          category: interface
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+        - coordinate: interface:aws.secrets_manager:service
+          category: interface
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+        - coordinate: kind:aws.secrets_manager
+          category: kind
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+    ownedDeclarations:
+        - coordinate: kind:aws.secrets_manager
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          description: Direct AWS Secrets Manager API access for application and platform workloads.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: kind:aws.secrets_manager
+    interfaces:
+        - coordinate: interface:aws.secrets_manager:batch
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          type: batch
+          description: Batch calls that select secrets by identifiers or filters at runtime.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: interface:aws.secrets_manager:batch
+        - coordinate: interface:aws.secrets_manager:secret
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          type: secret
+          description: Calls that target one existing secret resolved by the platform.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: interface:aws.secrets_manager:secret
+        - coordinate: interface:aws.secrets_manager:service
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          type: service
+          description: Service calls that can run without selecting an existing secret.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: interface:aws.secrets_manager:service
+    interfaceFields:
+        - coordinate: interface-field:aws.secrets_manager:batch:operations
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: batch
+          description: Distinct Secrets Manager API operations required for batch access.
+          path: interface.operations
+          segments:
+            - name: interface
+            - name: operations
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: interface-field:aws.secrets_manager:batch:operations
+        - coordinate: interface-field:aws.secrets_manager:secret:operations
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          description: Distinct Secrets Manager API operations required on the named secret.
+          path: interface.operations
+          segments:
+            - name: interface
+            - name: operations
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: interface-field:aws.secrets_manager:secret:operations
+        - coordinate: interface-field:aws.secrets_manager:service:operations
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          description: Distinct Secrets Manager service operations required by the workload.
+          path: interface.operations
+          segments:
+            - name: interface
+            - name: operations
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: interface-field:aws.secrets_manager:service:operations
+    valueDomains:
+        - coordinate: field-domain:aws.secrets_manager:batch:interface.operations[].name
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: batch
+          path: interface.operations[].name
+          segments:
+            - name: interface
+            - name: operations
+              array: true
+            - name: name
+          values:
+            - value: BatchGetSecretValue
+              description: Retrieve values for multiple secrets selected by identifiers or filters.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: field-domain:aws.secrets_manager:batch:interface.operations[].name
+        - coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: secret
+          path: interface.operations[].name
+          segments:
+            - name: interface
+            - name: operations
+              array: true
+            - name: name
+          values:
+            - value: AssociateCrossAccountReplica
+              description: Associate a primary secret with an existing replica in another AWS account.
+            - value: CancelRotateSecret
+              description: Cancel scheduled rotation for the secret.
+            - value: DeleteResourcePolicy
+              description: Remove a resource policy associated with the secret.
+            - value: DeleteSecret
+              description: Schedule or request deletion of the secret.
+            - value: DescribeSecret
+              description: Retrieve the secret's metadata without reading its value.
+            - value: DisassociateCrossAccountReplica
+              description: Detach a cross-account replica from the primary secret.
+            - value: GetResourcePolicy
+              description: Retrieve a resource policy associated with the secret.
+            - value: GetSecretValue
+              description: Retrieve the value of a version of the secret.
+            - value: ListResourcePolicies
+              description: List the resource policies associated with the secret.
+            - value: ListSecretVersionIds
+              description: List the versions of the secret.
+            - value: PutResourcePolicy
+              description: Attach or update a resource policy for the secret.
+            - value: PutSecretValue
+              description: Add a new version of the secret value.
+            - value: RemoveRegionsFromReplication
+              description: Remove the secret's replicas from specified regions.
+            - value: ReplicateSecretToRegions
+              description: Replicate the secret to additional regions.
+            - value: RestoreSecret
+              description: Cancel a scheduled deletion of the secret.
+            - value: RotateSecret
+              description: Configure or initiate rotation for the secret.
+            - value: StopReplicationToReplica
+              description: Promote a replica to an independent secret.
+            - value: TagResource
+              description: Add or update tags on the secret.
+            - value: UntagResource
+              description: Remove tags from the secret.
+            - value: UpdateSecret
+              description: Update secret settings or add a new secret value.
+            - value: UpdateSecretVersionStage
+              description: Move or remove a staging label on a secret version.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: field-domain:aws.secrets_manager:secret:interface.operations[].name
+        - coordinate: field-domain:aws.secrets_manager:service:interface.operations[].name
+          owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          kind: aws.secrets_manager
+          interfaceType: service
+          path: interface.operations[].name
+          segments:
+            - name: interface
+            - name: operations
+              array: true
+            - name: name
+          values:
+            - value: CreateSecret
+              description: Create a secret through the Secrets Manager API.
+            - value: GetRandomPassword
+              description: Generate a password through the Secrets Manager API.
+            - value: ListSecrets
+              description: List secrets visible to the workload.
+            - value: ValidateResourcePolicy
+              description: Validate a prospective resource policy, optionally for a particular secret.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: field-domain:aws.secrets_manager:service:interface.operations[].name
+scopes:
+    - coordinate: aws.secrets_manager:batch
+      kind: aws.secrets_manager
+      interfaceType: batch
+      applicableSchemas:
+        - https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+      projection:
+        kind: object
+        required:
+            - interface
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                required:
+                    - operations
+                properties:
+                    - name: operations
+                      required: true
+                      shape:
+                        kind: array
+                        items:
+                            kind: object
+                            required:
+                                - name
+                            properties:
+                                - name: name
+                                  required: true
+                                  shape:
+                                    kind: scalar
+                                    scalar: string
+                                    values:
+                                        - value: BatchGetSecretValue
+                                          description: Retrieve values for multiple secrets selected by identifiers or filters.
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    provenance:
+                                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                                        jsonPointer: /properties/interface/properties/operations/items/properties/name
+                                  provenance:
+                                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                                    jsonPointer: /properties/interface/properties/operations/items/properties/name
+                            provenance:
+                                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                                jsonPointer: /properties/interface/properties/operations/items
+                        constraints:
+                            minItems: 1
+                            uniqueItems: true
+                        description: |-
+                            Distinct Secrets Manager API operations required for batch access.
+
+                            Distinct API operations required by the workload.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                            jsonPointer: /properties/interface/properties/operations
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                        jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Batch calls that select secrets by identifiers or filters at runtime.
+
+                    Batch calls that select secrets by identifiers or filters at runtime.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                jsonPointer: /properties/interface
+        provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+    - coordinate: aws.secrets_manager:secret
+      kind: aws.secrets_manager
+      interfaceType: secret
+      applicableSchemas:
+        - https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+      projection:
+        kind: object
+        required:
+            - interface
+            - name
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                required:
+                    - operations
+                properties:
+                    - name: operations
+                      required: true
+                      shape:
+                        kind: array
+                        items:
+                            kind: object
+                            required:
+                                - name
+                            properties:
+                                - name: name
+                                  required: true
+                                  shape:
+                                    kind: scalar
+                                    scalar: string
+                                    values:
+                                        - value: AssociateCrossAccountReplica
+                                          description: Associate a primary secret with an existing replica in another AWS account.
+                                        - value: CancelRotateSecret
+                                          description: Cancel scheduled rotation for the secret.
+                                        - value: DeleteResourcePolicy
+                                          description: Remove a resource policy associated with the secret.
+                                        - value: DeleteSecret
+                                          description: Schedule or request deletion of the secret.
+                                        - value: DescribeSecret
+                                          description: Retrieve the secret's metadata without reading its value.
+                                        - value: DisassociateCrossAccountReplica
+                                          description: Detach a cross-account replica from the primary secret.
+                                        - value: GetResourcePolicy
+                                          description: Retrieve a resource policy associated with the secret.
+                                        - value: GetSecretValue
+                                          description: Retrieve the value of a version of the secret.
+                                        - value: ListResourcePolicies
+                                          description: List the resource policies associated with the secret.
+                                        - value: ListSecretVersionIds
+                                          description: List the versions of the secret.
+                                        - value: PutResourcePolicy
+                                          description: Attach or update a resource policy for the secret.
+                                        - value: PutSecretValue
+                                          description: Add a new version of the secret value.
+                                        - value: RemoveRegionsFromReplication
+                                          description: Remove the secret's replicas from specified regions.
+                                        - value: ReplicateSecretToRegions
+                                          description: Replicate the secret to additional regions.
+                                        - value: RestoreSecret
+                                          description: Cancel a scheduled deletion of the secret.
+                                        - value: RotateSecret
+                                          description: Configure or initiate rotation for the secret.
+                                        - value: StopReplicationToReplica
+                                          description: Promote a replica to an independent secret.
+                                        - value: TagResource
+                                          description: Add or update tags on the secret.
+                                        - value: UntagResource
+                                          description: Remove tags from the secret.
+                                        - value: UpdateSecret
+                                          description: Update secret settings or add a new secret value.
+                                        - value: UpdateSecretVersionStage
+                                          description: Move or remove a staging label on a secret version.
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    provenance:
+                                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                                        jsonPointer: /properties/interface/properties/operations/items/properties/name
+                                  provenance:
+                                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                                    jsonPointer: /properties/interface/properties/operations/items/properties/name
+                            provenance:
+                                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                                jsonPointer: /properties/interface/properties/operations/items
+                        constraints:
+                            minItems: 1
+                            uniqueItems: true
+                        description: |-
+                            Distinct Secrets Manager API operations required on the named secret.
+
+                            Distinct API operations required by the workload.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                            jsonPointer: /properties/interface/properties/operations
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                        jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Calls that target one existing secret resolved by the platform.
+
+                    Calls that target one existing secret resolved by the platform.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                jsonPointer: /properties/interface
+            - name: name
+              required: true
+              shape:
+                kind: scalar
+                scalar: string
+                constraints:
+                    pattern: \S
+                description: Logical name the platform uses to resolve the secret.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                    jsonPointer: /properties/name
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                jsonPointer: /properties/name
+        provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+    - coordinate: aws.secrets_manager:service
+      kind: aws.secrets_manager
+      interfaceType: service
+      applicableSchemas:
+        - https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+      projection:
+        kind: object
+        required:
+            - interface
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                required:
+                    - operations
+                properties:
+                    - name: operations
+                      required: true
+                      shape:
+                        kind: array
+                        items:
+                            kind: object
+                            required:
+                                - name
+                            properties:
+                                - name: name
+                                  required: true
+                                  shape:
+                                    kind: scalar
+                                    scalar: string
+                                    values:
+                                        - value: CreateSecret
+                                          description: Create a secret through the Secrets Manager API.
+                                        - value: GetRandomPassword
+                                          description: Generate a password through the Secrets Manager API.
+                                        - value: ListSecrets
+                                          description: List secrets visible to the workload.
+                                        - value: ValidateResourcePolicy
+                                          description: Validate a prospective resource policy, optionally for a particular secret.
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    provenance:
+                                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                                        jsonPointer: /properties/interface/properties/operations/items/properties/name
+                                  provenance:
+                                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                                    jsonPointer: /properties/interface/properties/operations/items/properties/name
+                            provenance:
+                                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                                jsonPointer: /properties/interface/properties/operations/items
+                        constraints:
+                            minItems: 1
+                            uniqueItems: true
+                        description: |-
+                            Distinct Secrets Manager service operations required by the workload.
+
+                            Distinct API operations required by the workload.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                            jsonPointer: /properties/interface/properties/operations
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                        jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Service calls that can run without selecting an existing secret.
+
+                    Service calls that can run without selecting an existing secret.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                jsonPointer: /properties/interface
+        provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+schemas:
+    - coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+      owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+      id: aws-secrets-manager-batch
+      kind: aws.secrets_manager
+      interfaceType: batch
+      exact:
+        $schema: https://json-schema.org/draft/2020-12/schema
+        properties:
+            interface:
+                additionalProperties: false
+                description: Batch calls that select secrets by identifiers or filters at runtime.
+                properties:
+                    operations:
+                        description: Distinct API operations required by the workload.
+                        items:
+                            additionalProperties: false
+                            properties:
+                                name:
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    enum:
+                                        - BatchGetSecretValue
+                            required:
+                                - name
+                            type: object
+                        minItems: 1
+                        type: array
+                        uniqueItems: true
+                    type:
+                        const: batch
+                        description: Selects the batch scope for the required API operations.
+                required:
+                    - operations
+                    - type
+                type: object
+            kind:
+                const: aws.secrets_manager
+                description: Selects AWS Secrets Manager API semantics.
+        required:
+            - interface
+            - kind
+        type: object
+      projection:
+        kind: object
+        required:
+            - interface
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                required:
+                    - operations
+                properties:
+                    - name: operations
+                      required: true
+                      shape:
+                        kind: array
+                        items:
+                            kind: object
+                            required:
+                                - name
+                            properties:
+                                - name: name
+                                  required: true
+                                  shape:
+                                    kind: scalar
+                                    scalar: string
+                                    values:
+                                        - value: BatchGetSecretValue
+                                          description: Retrieve values for multiple secrets selected by identifiers or filters.
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    provenance:
+                                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                                        jsonPointer: /properties/interface/properties/operations/items/properties/name
+                                  provenance:
+                                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                                    jsonPointer: /properties/interface/properties/operations/items/properties/name
+                            provenance:
+                                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                                jsonPointer: /properties/interface/properties/operations/items
+                        constraints:
+                            minItems: 1
+                            uniqueItems: true
+                        description: |-
+                            Distinct Secrets Manager API operations required for batch access.
+
+                            Distinct API operations required by the workload.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                            jsonPointer: /properties/interface/properties/operations
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                        jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Batch calls that select secrets by identifiers or filters at runtime.
+
+                    Batch calls that select secrets by identifiers or filters at runtime.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+                jsonPointer: /properties/interface
+        provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+      provenance:
+        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-batch
+    - coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+      owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+      id: aws-secrets-manager-secret
+      kind: aws.secrets_manager
+      interfaceType: secret
+      exact:
+        $schema: https://json-schema.org/draft/2020-12/schema
+        properties:
+            interface:
+                additionalProperties: false
+                description: Calls that target one existing secret resolved by the platform.
+                properties:
+                    operations:
+                        description: Distinct API operations required by the workload.
+                        items:
+                            additionalProperties: false
+                            properties:
+                                name:
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    enum:
+                                        - AssociateCrossAccountReplica
+                                        - CancelRotateSecret
+                                        - DeleteResourcePolicy
+                                        - DeleteSecret
+                                        - DescribeSecret
+                                        - DisassociateCrossAccountReplica
+                                        - GetResourcePolicy
+                                        - GetSecretValue
+                                        - ListResourcePolicies
+                                        - ListSecretVersionIds
+                                        - PutResourcePolicy
+                                        - PutSecretValue
+                                        - RemoveRegionsFromReplication
+                                        - ReplicateSecretToRegions
+                                        - RestoreSecret
+                                        - RotateSecret
+                                        - StopReplicationToReplica
+                                        - TagResource
+                                        - UntagResource
+                                        - UpdateSecret
+                                        - UpdateSecretVersionStage
+                            required:
+                                - name
+                            type: object
+                        minItems: 1
+                        type: array
+                        uniqueItems: true
+                    type:
+                        const: secret
+                        description: Selects the secret scope for the required API operations.
+                required:
+                    - operations
+                    - type
+                type: object
+            kind:
+                const: aws.secrets_manager
+                description: Selects AWS Secrets Manager API semantics.
+            name:
+                description: Logical name the platform uses to resolve the secret.
+                pattern: \S
+                type: string
+        required:
+            - interface
+            - kind
+            - name
+        type: object
+      projection:
+        kind: object
+        required:
+            - interface
+            - name
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                required:
+                    - operations
+                properties:
+                    - name: operations
+                      required: true
+                      shape:
+                        kind: array
+                        items:
+                            kind: object
+                            required:
+                                - name
+                            properties:
+                                - name: name
+                                  required: true
+                                  shape:
+                                    kind: scalar
+                                    scalar: string
+                                    values:
+                                        - value: AssociateCrossAccountReplica
+                                          description: Associate a primary secret with an existing replica in another AWS account.
+                                        - value: CancelRotateSecret
+                                          description: Cancel scheduled rotation for the secret.
+                                        - value: DeleteResourcePolicy
+                                          description: Remove a resource policy associated with the secret.
+                                        - value: DeleteSecret
+                                          description: Schedule or request deletion of the secret.
+                                        - value: DescribeSecret
+                                          description: Retrieve the secret's metadata without reading its value.
+                                        - value: DisassociateCrossAccountReplica
+                                          description: Detach a cross-account replica from the primary secret.
+                                        - value: GetResourcePolicy
+                                          description: Retrieve a resource policy associated with the secret.
+                                        - value: GetSecretValue
+                                          description: Retrieve the value of a version of the secret.
+                                        - value: ListResourcePolicies
+                                          description: List the resource policies associated with the secret.
+                                        - value: ListSecretVersionIds
+                                          description: List the versions of the secret.
+                                        - value: PutResourcePolicy
+                                          description: Attach or update a resource policy for the secret.
+                                        - value: PutSecretValue
+                                          description: Add a new version of the secret value.
+                                        - value: RemoveRegionsFromReplication
+                                          description: Remove the secret's replicas from specified regions.
+                                        - value: ReplicateSecretToRegions
+                                          description: Replicate the secret to additional regions.
+                                        - value: RestoreSecret
+                                          description: Cancel a scheduled deletion of the secret.
+                                        - value: RotateSecret
+                                          description: Configure or initiate rotation for the secret.
+                                        - value: StopReplicationToReplica
+                                          description: Promote a replica to an independent secret.
+                                        - value: TagResource
+                                          description: Add or update tags on the secret.
+                                        - value: UntagResource
+                                          description: Remove tags from the secret.
+                                        - value: UpdateSecret
+                                          description: Update secret settings or add a new secret value.
+                                        - value: UpdateSecretVersionStage
+                                          description: Move or remove a staging label on a secret version.
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    provenance:
+                                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                                        jsonPointer: /properties/interface/properties/operations/items/properties/name
+                                  provenance:
+                                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                                    jsonPointer: /properties/interface/properties/operations/items/properties/name
+                            provenance:
+                                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                                jsonPointer: /properties/interface/properties/operations/items
+                        constraints:
+                            minItems: 1
+                            uniqueItems: true
+                        description: |-
+                            Distinct Secrets Manager API operations required on the named secret.
+
+                            Distinct API operations required by the workload.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                            jsonPointer: /properties/interface/properties/operations
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                        jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Calls that target one existing secret resolved by the platform.
+
+                    Calls that target one existing secret resolved by the platform.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                jsonPointer: /properties/interface
+            - name: name
+              required: true
+              shape:
+                kind: scalar
+                scalar: string
+                constraints:
+                    pattern: \S
+                description: Logical name the platform uses to resolve the secret.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                    jsonPointer: /properties/name
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+                jsonPointer: /properties/name
+        provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+      provenance:
+        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-secret
+    - coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+      owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+      id: aws-secrets-manager-service
+      kind: aws.secrets_manager
+      interfaceType: service
+      exact:
+        $schema: https://json-schema.org/draft/2020-12/schema
+        properties:
+            interface:
+                additionalProperties: false
+                description: Service calls that can run without selecting an existing secret.
+                properties:
+                    operations:
+                        description: Distinct API operations required by the workload.
+                        items:
+                            additionalProperties: false
+                            properties:
+                                name:
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    enum:
+                                        - CreateSecret
+                                        - GetRandomPassword
+                                        - ListSecrets
+                                        - ValidateResourcePolicy
+                            required:
+                                - name
+                            type: object
+                        minItems: 1
+                        type: array
+                        uniqueItems: true
+                    type:
+                        const: service
+                        description: Selects the service scope for the required API operations.
+                required:
+                    - operations
+                    - type
+                type: object
+            kind:
+                const: aws.secrets_manager
+                description: Selects AWS Secrets Manager API semantics.
+        required:
+            - interface
+            - kind
+        type: object
+      projection:
+        kind: object
+        required:
+            - interface
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                required:
+                    - operations
+                properties:
+                    - name: operations
+                      required: true
+                      shape:
+                        kind: array
+                        items:
+                            kind: object
+                            required:
+                                - name
+                            properties:
+                                - name: name
+                                  required: true
+                                  shape:
+                                    kind: scalar
+                                    scalar: string
+                                    values:
+                                        - value: CreateSecret
+                                          description: Create a secret through the Secrets Manager API.
+                                        - value: GetRandomPassword
+                                          description: Generate a password through the Secrets Manager API.
+                                        - value: ListSecrets
+                                          description: List secrets visible to the workload.
+                                        - value: ValidateResourcePolicy
+                                          description: Validate a prospective resource policy, optionally for a particular secret.
+                                    description: Canonical name of a Secrets Manager API operation.
+                                    provenance:
+                                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                                        jsonPointer: /properties/interface/properties/operations/items/properties/name
+                                  provenance:
+                                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                                    jsonPointer: /properties/interface/properties/operations/items/properties/name
+                            provenance:
+                                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                                jsonPointer: /properties/interface/properties/operations/items
+                        constraints:
+                            minItems: 1
+                            uniqueItems: true
+                        description: |-
+                            Distinct Secrets Manager service operations required by the workload.
+
+                            Distinct API operations required by the workload.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                            jsonPointer: /properties/interface/properties/operations
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                        jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Service calls that can run without selecting an existing secret.
+
+                    Service calls that can run without selecting an existing secret.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                    coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+                coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+                jsonPointer: /properties/interface
+        provenance:
+            owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+            coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service
+      provenance:
+        owner: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+        extensionSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+        coordinate: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml#schema:aws-secrets-manager-service

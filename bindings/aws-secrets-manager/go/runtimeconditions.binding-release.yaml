@@ -1,0 +1,38 @@
+apiVersion: runtimeconditions.io/binding-release/v1alpha1
+dependencyLock:
+    extensions:
+        - id: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+          version: 0.1.0
+          sourceSha256: be4a7c52c2384cc3f24a3e5daf84c78da91d6188df425411f0d4c6e5b8ec694b
+          semanticSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
+          sourceBackend: catalog
+          sourceLocator: catalog:aws/secrets-manager/releases/0.1.0/runtimeconditions.extension.yaml
+kind: RuntimeConditionsBindingRelease
+model:
+    apiVersion: runtimeconditions.io/binding-model/v1alpha1
+    semanticSha256: 3e16924335817bc4940347c94957e390524b844f2d2567ef0eb68829fb0e4af2
+package:
+    coordinate: runtimeconditions.io/x/aws/secretsmanager
+    language: go
+    minimumGoVersion: "1.25"
+    name: secretsmanager
+    packageKey: aws-secrets-manager
+    publicationMode: github-tag
+    version: v0.1.0
+packageDependencies: []
+provenance:
+    mode: production
+    orchestrator:
+        name: rc
+        version: 0.1.0
+        sha256: 23764404c2196c92518a6560cf511cf4def70ef2ef48a901b67380737754dea9
+    profiler:
+        name: go-rc-profiler
+        version: v0.4.0
+        sha256: bd5a4ea6c28bfea5f6d91742533866b4e13c223edf73a8a71a4edf1de1b6d98e
+    sourceDirectory: bindings/aws-secrets-manager/go
+    targetReleaseTag: bindings/aws-secrets-manager/go/v0.1.0
+rootExtension:
+    id: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+    version: 0.1.0
+    semanticSha256: a909c26c322701c889acf6036dc493b6880ff4b8ed5fe9a9ab50852f895d4de9
