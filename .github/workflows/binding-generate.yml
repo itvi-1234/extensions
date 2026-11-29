@@ -65,13 +65,17 @@ jobs:
         run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
 
       # Targets typed into a manual run win, then the BINDING_GENERATION_TARGETS
-      # variable as a fixed override. Otherwise a push regenerates only what
-      # changed since the last successful run of this workflow (or, when that
-      # cannot be read, since the commit before the push), so the changes of a run
-      # that failed or was cancelled are picked up by the next one: every package
-      # for a shared tool, one language for its emitter, a package whose catalog
-      # entry changed, and every package whose root extension is or depends on a
-      # changed extension. A manual run without targets regenerates everything.
+      # variable as a fixed override. Otherwise the run regenerates only what
+      # changed since the last successful push run of this workflow (or, when
+      # that cannot be read, since the commit before the push), so the changes of
+      # a run that failed or was cancelled are picked up by the next one: every
+      # package for a shared tool, one language for its emitter, a package whose
+      # catalog entry changed, and every package whose root extension is or
+      # depends on a changed extension. A manual run without targets chooses the
+      # same way. Manual runs never count as the run to compare from, because one
+      # given a few targets leaves the others as they were. Push runs that used
+      # BINDING_GENERATION_TARGETS do count, so after clearing that variable, run
+      # this workflow once by hand with the targets set to all.
       - name: Choose the targets to regenerate
         id: targets
         shell: bash

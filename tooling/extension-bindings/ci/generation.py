@@ -218,19 +218,27 @@ def _closure(graph: dict[str, list[str]], identifier: str) -> set[str]:
     return seen
 
 
+# Push and scheduled runs choose their targets from what changed since the last
+# such run, so a successful one left every target current. A manual run may have
+# been given only a few targets, and the Actions API does not say which, so a
+# manual run never counts as the place to compare from.
+AUTOMATIC_EVENTS = ("push", "schedule")
+
+
 def last_successful_head(
     repository: str, token: str, workflow: str = "binding-generate.yml", branch: str = "main",
     api: str = "https://api.github.com", opener=urllib.request.urlopen,
 ) -> str | None:
-    """The commit the last successful generation run on a branch was started for, or None.
+    """The commit the last successful automatic generation run on a branch was started for, or None.
 
     Comparing with it instead of the commit before the push means a run that
     failed or was cancelled does not lose its changes: the next run still sees
-    them. A successful run left every target current up to that commit, so
-    nothing it covered is selected again.
+    them. A successful automatic run left every target current up to that
+    commit, so nothing it covered is selected again. Manual runs are skipped:
+    one given a few targets did not make the others current.
     """
     request = urllib.request.Request(
-        f"{api}/repos/{repository}/actions/workflows/{workflow}/runs?branch={branch}&status=success&per_page=1",
+        f"{api}/repos/{repository}/actions/workflows/{workflow}/runs?branch={branch}&status=success&per_page=50",
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28"},
     )
@@ -239,7 +247,7 @@ def last_successful_head(
             runs = json.load(response).get("workflow_runs", [])
     except (urllib.error.URLError, OSError, ValueError):
         return None
-    sha = runs[0].get("head_sha") if runs else None
+    sha = next((run.get("head_sha") for run in runs if run.get("event") in AUTOMATIC_EVENTS), None)
     return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
 
