@@ -1,0 +1,250 @@
+apiVersion: runtimeconditions.io/binding-model/v1alpha1
+kind: RuntimeConditionsBindingModel
+metadata:
+    semanticSha256: bbbcd70afecc305fd003b6af6352bed6fe83236b2178c2f7420d49a1b2c19916
+    normalizer:
+        name: rc-binding-model
+        version: 0.1.0
+        sha256: de7ebd0d2df1f49f086808c1ce471ecf1db02030f83d491ad181352ed93356a7
+coreProfileSchema:
+    id: https://runtimeconditions.io/schemas/profile/0.4.0/runtimeconditions.profile.schema.yaml
+    version: 0.4.0
+    semanticSha256: ed447dccefd7507d905b0b6177b1386d8ee96a1d053b731939a9a7ae973d5af1
+rootExtension:
+    id: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+    version: 0.1.0
+    semanticSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+extensions:
+    - id: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+      version: 0.1.0
+      semanticSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+      description: Declares access to one existing keyspace through Cassandra Query Language (CQL).
+vocabulary:
+    owners:
+        - coordinate: interface-field:rc.cql:keyspace:keyspace
+          category: interface-field
+          owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          kind: rc.cql
+          interfaceType: keyspace
+          path: interface.keyspace
+        - coordinate: interface:rc.cql:keyspace
+          category: interface
+          owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          kind: rc.cql
+          interfaceType: keyspace
+        - coordinate: kind:rc.cql
+          category: kind
+          owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          kind: rc.cql
+    ownedDeclarations:
+        - coordinate: kind:rc.cql
+          owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          kind: rc.cql
+          description: A workload can connect to a CQL datastore and use a keyspace the platform makes available.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+            coordinate: kind:rc.cql
+    interfaces:
+        - coordinate: interface:rc.cql:keyspace
+          owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          kind: rc.cql
+          type: keyspace
+          description: Access to one existing keyspace on a CQL-compatible datastore.
+          provenance:
+            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+            coordinate: interface:rc.cql:keyspace
+    interfaceFields:
+        - coordinate: interface-field:rc.cql:keyspace:keyspace
+          owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          kind: rc.cql
+          interfaceType: keyspace
+          description: Exact keyspace name when the workload requires one. Omit it to let the platform choose.
+          path: interface.keyspace
+          segments:
+            - name: interface
+            - name: keyspace
+          provenance:
+            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+            coordinate: interface-field:rc.cql:keyspace:keyspace
+scopes:
+    - coordinate: rc.cql:keyspace
+      kind: rc.cql
+      interfaceType: keyspace
+      applicableSchemas:
+        - https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+      projection:
+        kind: object
+        required:
+            - interface
+            - name
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                properties:
+                    - name: keyspace
+                      shape:
+                        kind: scalar
+                        scalar: string
+                        constraints:
+                            pattern: \S
+                        description: |-
+                            Exact keyspace name when the workload requires one. Omit it to let the platform choose.
+
+                            Exact keyspace name with its original case, without CQL quoting syntax.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                            coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                            jsonPointer: /properties/interface/properties/keyspace
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                        coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                        jsonPointer: /properties/interface/properties/keyspace
+                description: |-
+                    Access to one existing keyspace on a CQL-compatible datastore.
+
+                    Describes access to a single existing CQL keyspace.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                    coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                jsonPointer: /properties/interface
+            - name: name
+              required: true
+              shape:
+                kind: scalar
+                scalar: string
+                constraints:
+                    pattern: \S
+                description: Logical name the platform uses to resolve the datastore and keyspace.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                    coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                    jsonPointer: /properties/name
+              provenance:
+                owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                jsonPointer: /properties/name
+        provenance:
+            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+            coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+schemas:
+    - coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+      owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+      id: rc-cql-keyspace
+      kind: rc.cql
+      interfaceType: keyspace
+      exact:
+        $schema: https://json-schema.org/draft/2020-12/schema
+        properties:
+            interface:
+                additionalProperties: false
+                description: Describes access to a single existing CQL keyspace.
+                properties:
+                    keyspace:
+                        description: Exact keyspace name with its original case, without CQL quoting syntax.
+                        pattern: \S
+                        type: string
+                    type:
+                        const: keyspace
+                        description: Targets one keyspace on a CQL datastore.
+                required:
+                    - type
+                type: object
+            kind:
+                const: rc.cql
+                description: Selects Cassandra Query Language for datastore access.
+            name:
+                description: Logical name the platform uses to resolve the datastore and keyspace.
+                pattern: \S
+                type: string
+        required:
+            - interface
+            - kind
+            - name
+        type: object
+      projection:
+        kind: object
+        required:
+            - interface
+            - name
+        properties:
+            - name: interface
+              required: true
+              shape:
+                kind: object
+                properties:
+                    - name: keyspace
+                      shape:
+                        kind: scalar
+                        scalar: string
+                        constraints:
+                            pattern: \S
+                        description: |-
+                            Exact keyspace name when the workload requires one. Omit it to let the platform choose.
+
+                            Exact keyspace name with its original case, without CQL quoting syntax.
+                        provenance:
+                            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                            coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                            jsonPointer: /properties/interface/properties/keyspace
+                      provenance:
+                        owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                        extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                        coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                        jsonPointer: /properties/interface/properties/keyspace
+                description: |-
+                    Access to one existing keyspace on a CQL-compatible datastore.
+
+                    Describes access to a single existing CQL keyspace.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                    coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                    jsonPointer: /properties/interface
+              provenance:
+                owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                jsonPointer: /properties/interface
+            - name: name
+              required: true
+              shape:
+                kind: scalar
+                scalar: string
+                constraints:
+                    pattern: \S
+                description: Logical name the platform uses to resolve the datastore and keyspace.
+                provenance:
+                    owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                    extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                    coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                    jsonPointer: /properties/name
+              provenance:
+                owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+                extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+                coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+                jsonPointer: /properties/name
+        provenance:
+            owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+            extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+            coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace
+      provenance:
+        owner: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+        extensionSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+        coordinate: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml#schema:rc-cql-keyspace

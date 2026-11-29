@@ -1,0 +1,14 @@
+apiVersion: runtimeconditions.io/file-manifest/v1alpha1
+kind: RuntimeConditionsFileManifest
+files:
+    README.md: 7ee186d1fe67264bd95de3620b89b314dee3dffd5c4efd0ed41516330a380f0b
+    pom.xml: fddacc5cb2ba13494824f375093d136e050ffabfc865f220454c08b898ba4cd3
+    src/main/java/io/runtimeconditions/bindings/cql/Bindings.java: 33486875f99df6d50ee5e8ad7bf881f9f21d7cf9a51945f696db47d0a8b58437
+    src/main/java/io/runtimeconditions/bindings/cql/Declaration.java: 30f21acbf4d2805b321f9e0661f0a8d79dc06c3722b7631fa16661a52379b8b8
+    src/main/java/io/runtimeconditions/bindings/cql/Keyspace.java: 1bb611f96b6550d86bacb9a445b053b96c57f0c47e887914a093c0731ef9feba
+    src/main/java/io/runtimeconditions/bindings/cql/Name.java: cf51e7b829c2afde70346b9a8eda01fde1dbc96d71828f86050d43e4d84154cd
+    src/main/java/io/runtimeconditions/bindings/cql/RcCqlField.java: 56c3ff8cce8cba0d4278e9a1207d3b80c63b8e28fef4218cda842efc26f6db40
+    src/main/resources/runtimeconditions/runtimeconditions.binding-model.yaml: 53b3f453d4fcf6d1dbc74cb73cd8b7ee610e437a277cadcb94f4f6cbf54e1a62
+    src/main/resources/runtimeconditions/runtimeconditions.bindings.yaml: 3df5eed40a6c410b7ffce24bc708e817e71e6129c2a5668ddb17cd9455aba1c0
+    src/main/resources/runtimeconditions/runtimeconditions.extension.yaml: 3e67a817e64d340fe84b128f3934a16059d760fae72ec941a427df364a30676d
+    src/main/resources/runtimeconditions/runtimeconditions.file-manifest.yaml: 49dc06253e45cb04ae7f9c6745e6960dd7b4146796196f628284a640ae158e0b

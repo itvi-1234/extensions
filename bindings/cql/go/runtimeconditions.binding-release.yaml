@@ -1,0 +1,38 @@
+apiVersion: runtimeconditions.io/binding-release/v1alpha1
+dependencyLock:
+    extensions:
+        - id: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+          version: 0.1.0
+          sourceSha256: 3e67a817e64d340fe84b128f3934a16059d760fae72ec941a427df364a30676d
+          semanticSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
+          sourceBackend: catalog
+          sourceLocator: catalog:rc/cql/releases/0.1.0/runtimeconditions.extension.yaml
+kind: RuntimeConditionsBindingRelease
+model:
+    apiVersion: runtimeconditions.io/binding-model/v1alpha1
+    semanticSha256: bbbcd70afecc305fd003b6af6352bed6fe83236b2178c2f7420d49a1b2c19916
+package:
+    coordinate: runtimeconditions.io/x/rc/cql
+    language: go
+    minimumGoVersion: "1.25"
+    name: cql
+    packageKey: cql
+    publicationMode: github-tag
+    version: v0.1.0
+packageDependencies: []
+provenance:
+    mode: production
+    orchestrator:
+        name: rc
+        version: 0.1.0
+        sha256: 23764404c2196c92518a6560cf511cf4def70ef2ef48a901b67380737754dea9
+    profiler:
+        name: go-rc-profiler
+        version: v0.4.0
+        sha256: bd5a4ea6c28bfea5f6d91742533866b4e13c223edf73a8a71a4edf1de1b6d98e
+    sourceDirectory: bindings/cql/go
+    targetReleaseTag: bindings/cql/go/v0.1.0
+rootExtension:
+    id: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+    version: 0.1.0
+    semanticSha256: a17713f3a9086d5bd72cab89adeb49497d7ab758fdc89f9a148ba82c48d64370
