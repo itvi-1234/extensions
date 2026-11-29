@@ -22,6 +22,13 @@ on:
       - 'tooling/extension-bindings/emitters/java/**'
       - 'tooling/extension-bindings/orchestrator/**'
       - 'tooling/extension-bindings/ci/**'
+  # A daily safety net. When a run failed for a reason outside the catalog (a
+  # download error, an Actions outage, a merge with [skip ci]) and no later push
+  # changed a generation input, nothing else would run again. This run picks up
+  # everything since the last successful automatic run, and when nothing is
+  # missing it selects no targets and ends within a minute.
+  schedule:
+    - cron: '41 4 * * *'
   workflow_dispatch:
     inputs:
       targets:
@@ -66,12 +73,12 @@ jobs:
 
       # Targets typed into a manual run win, then the BINDING_GENERATION_TARGETS
       # variable as a fixed override. Otherwise the run regenerates only what
-      # changed since the last successful push run of this workflow (or, when
-      # that cannot be read, since the commit before the push), so the changes of
-      # a run that failed or was cancelled are picked up by the next one: every
-      # package for a shared tool, one language for its emitter, a package whose
-      # catalog entry changed, and every package whose root extension is or
-      # depends on a changed extension. A manual run without targets chooses the
+      # changed since the last successful push or scheduled run of this
+      # workflow (or, when that cannot be read, since the commit before the
+      # push), so the changes of a run that failed or was cancelled are picked up
+      # by the next one: every package for a shared tool, one language for its
+      # emitter, a package whose catalog entry changed, and every package whose
+      # root extension is or depends on a changed extension. A manual run without targets chooses the
       # same way. Manual runs never count as the run to compare from, because one
       # given a few targets leaves the others as they were. Push runs that used
       # BINDING_GENERATION_TARGETS do count, so after clearing that variable, run
