@@ -143,6 +143,41 @@ packages:
         languageVersion: 21.0.12
         publicationMode: registry
         registryId: maven-central
+  cql:
+    rootExtension: https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml
+    coreProfileSchemaVersion: 0.4.0
+    languages:
+      go:
+        coordinate: runtimeconditions.io/x/rc/cql
+        name: cql
+        version: 0.1.0
+        sourceDirectory: bindings/cql/go
+        languageVersion: 1.25.0
+        publicationMode: github-tag
+      python:
+        coordinate: runtimeconditions-cql
+        name: runtimeconditions_cql
+        version: 0.1.0
+        sourceDirectory: bindings/cql/python
+        languageVersion: 3.12.10
+        publicationMode: registry
+        registryId: pypi
+      typescript:
+        coordinate: '@runtimeconditions/cql'
+        name: '@runtimeconditions/cql'
+        version: 0.1.0
+        sourceDirectory: bindings/cql/typescript
+        languageVersion: 20.19.6
+        publicationMode: registry
+        registryId: npm
+      java:
+        coordinate: io.runtimeconditions.bindings:runtimeconditions-cql
+        name: io.runtimeconditions.bindings.cql
+        version: 0.1.0
+        sourceDirectory: bindings/cql/java
+        languageVersion: 21.0.12
+        publicationMode: registry
+        registryId: maven-central
   file-system:
     rootExtension: https://runtimeconditions.io/extensions/rc/file-system/0.2.0/runtimeconditions.extension.yaml
     coreProfileSchemaVersion: 0.4.0
