@@ -259,10 +259,18 @@ class CommitTests(RepoTestCase):
         self.assertEqual(len(pushes), 1)
 
     def test_generation_inputs_match_the_workflow_paths(self) -> None:
-        workflow = yaml.safe_load(
-            (Path(__file__).parents[3] / ".github/workflows/binding-generate.yml").read_text(encoding="utf-8")
+        workflows = Path(__file__).parents[3] / ".github/workflows"
+
+        def paths(name: str, event: str) -> list[str]:
+            workflow = yaml.safe_load((workflows / name).read_text(encoding="utf-8"))
+            return workflow[True][event]["paths"]
+
+        self.assertEqual(list(GENERATION_INPUTS), paths("binding-generate.yml", "push"))
+        # The pull request check runs for the same inputs, and for changes to itself.
+        self.assertEqual(
+            [*GENERATION_INPUTS, ".github/workflows/binding-generate-check.yml"],
+            paths("binding-generate-check.yml", "pull_request"),
         )
-        self.assertEqual(list(GENERATION_INPUTS), workflow[True]["push"]["paths"])
 
     def test_generation_inputs_follow_folder_boundaries(self) -> None:
         self.assertEqual(
