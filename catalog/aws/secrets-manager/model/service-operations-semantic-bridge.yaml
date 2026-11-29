@@ -1,0 +1,48 @@
+apiVersion: runtimeconditions.io/service-operations-semantic-bridge/v1alpha1
+kind: RuntimeConditionsServiceOperationsSemanticBridge
+metadata:
+  name: aws.secrets_manager
+  service: secrets-manager
+operationSource:
+  kind: SmithyModel
+  repository: https://github.com/aws/api-models-aws.git
+  revision: f231310cc68b985a403274fb88f0f3856fe3b52f
+  path: models/secrets-manager/service/2017-10-17/secrets-manager-2017-10-17.json
+  sha256: a762c0e0f4190250cc1e6d8df1a731fa9d26b172f252f7da387a6eef1c94e26d
+  serviceShape: com.amazonaws.secretsmanager#secretsmanager
+  serviceVersion: '2017-10-17'
+  operationCount: 26
+  operationNamesSha256: c8521f4e3290000514fee574129468d156baa704c1a40c1714e05e088a184951
+extension:
+  id: https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml
+  version: 0.1.0
+  extensionName: aws-secrets-manager
+  serviceKey: secrets-manager
+  displayName: AWS Secrets Manager
+  conditionKind: aws.secrets_manager
+defaultCondition:
+  interfaceType: secret
+  identityPath: SecretId
+operationMappings:
+  - operation: BatchGetSecretValue
+    primaryCondition:
+      interfaceType: batch
+    additionalConditions:
+      - interfaceType: batch
+        identityPath: SecretIdList[]
+  - operation: CreateSecret
+    primaryCondition:
+      interfaceType: service
+      identityPath: Name
+  - operation: GetRandomPassword
+    primaryCondition:
+      interfaceType: service
+  - operation: ListSecrets
+    primaryCondition:
+      interfaceType: service
+  - operation: ValidateResourcePolicy
+    primaryCondition:
+      interfaceType: service
+    additionalConditions:
+      - interfaceType: service
+        identityPath: SecretId
