@@ -17,6 +17,38 @@ LANGUAGES = {"go": "Go", "python": "Python", "typescript": "TypeScript", "java":
 
 Target = tuple[str, str, str]
 
+BOT = (
+    "-c",
+    "user.name=github-actions[bot]",
+    "-c",
+    "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+)
+
+# Paths whose changes can change generated bindings: the push paths of
+# .github/workflows/binding-generate.yml. A test keeps the two lists equal.
+GENERATION_INPUTS = (
+    ".github/workflows/binding-generate.yml",
+    ".github/actions/binding-tools/**",
+    "tooling/common/go_bindings.py",
+    "catalog/**",
+    "bindings/**/go/**",
+    "bindings/**/python/**",
+    "bindings/**/typescript/**",
+    "bindings/**/java/**",
+    "tooling/extension-bindings/packages.yaml",
+    "tooling/extension-bindings/toolchain.lock.yaml",
+    "tooling/extension-bindings/model/**",
+    "tooling/extension-bindings/normalizer/**",
+    "tooling/extension-bindings/emitters/go/**",
+    "tooling/extension-bindings/emitters/python/**",
+    "tooling/extension-bindings/emitters/typescript/**",
+    "tooling/extension-bindings/emitters/java/**",
+    "tooling/extension-bindings/orchestrator/**",
+    "tooling/extension-bindings/ci/**",
+)
+
+PUSH_ATTEMPTS = 3
+
 
 def git(root: Path, *args: str) -> str:
     return subprocess.run(
@@ -186,19 +218,27 @@ def _closure(graph: dict[str, list[str]], identifier: str) -> set[str]:
     return seen
 
 
+# Push and scheduled runs choose their targets from what changed since the last
+# such run, so a successful one left every target current. A manual run may have
+# been given only a few targets, and the Actions API does not say which, so a
+# manual run never counts as the place to compare from.
+AUTOMATIC_EVENTS = ("push", "schedule")
+
+
 def last_successful_head(
     repository: str, token: str, workflow: str = "binding-generate.yml", branch: str = "main",
     api: str = "https://api.github.com", opener=urllib.request.urlopen,
 ) -> str | None:
-    """The commit the last successful generation run on a branch was started for, or None.
+    """The commit the last successful automatic generation run on a branch was started for, or None.
 
     Comparing with it instead of the commit before the push means a run that
     failed or was cancelled does not lose its changes: the next run still sees
-    them. A successful run left every target current up to that commit, so
-    nothing it covered is selected again.
+    them. A successful automatic run left every target current up to that
+    commit, so nothing it covered is selected again. Manual runs are skipped:
+    one given a few targets did not make the others current.
     """
     request = urllib.request.Request(
-        f"{api}/repos/{repository}/actions/workflows/{workflow}/runs?branch={branch}&status=success&per_page=1",
+        f"{api}/repos/{repository}/actions/workflows/{workflow}/runs?branch={branch}&status=success&per_page=50",
         headers={"Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
                  "X-GitHub-Api-Version": "2022-11-28"},
     )
@@ -207,7 +247,7 @@ def last_successful_head(
             runs = json.load(response).get("workflow_runs", [])
     except (urllib.error.URLError, OSError, ValueError):
         return None
-    sha = runs[0].get("head_sha") if runs else None
+    sha = next((run.get("head_sha") for run in runs if run.get("event") in AUTOMATIC_EVENTS), None)
     return sha if isinstance(sha, str) and re.fullmatch(r"[0-9a-f]{40}", sha) else None
 
 
@@ -304,6 +344,82 @@ def automatic_targets(root: Path, base: str, head: str = "HEAD") -> tuple[list[s
     return sorted(chosen), reasons
 
 
+def glob_pattern(pattern: str) -> re.Pattern[str]:
+    """A workflow path filter as a regular expression: ** crosses folders, * does not."""
+    tokens = {"**/": "(?:.*/)?", "**": ".*", "*": "[^/]*"}
+    parts = re.split(r"(\*\*/|\*\*|\*)", pattern)
+    regex = "".join(tokens.get(part, re.escape(part)) for part in parts)
+    return re.compile(regex + r"\Z")
+
+
+INPUT_PATTERNS = [glob_pattern(pattern) for pattern in GENERATION_INPUTS]
+
+
+def generation_inputs(paths: list[str]) -> list[str]:
+    """The paths that can change generated bindings."""
+    return [path for path in paths if any(pattern.match(path) for pattern in INPUT_PATTERNS)]
+
+
+def explain_stop(title: str, *paragraphs: str) -> None:
+    """Say in the job summary why the commit step stopped and what happens next."""
+    summarize("\n\n".join([f"### Why this run stopped: {title}", *paragraphs]))
+
+
+def remote_main(root: Path) -> str:
+    remote = git(root, "ls-remote", "origin", "refs/heads/main").split()
+    if not remote:
+        raise ValueError("origin has no main branch")
+    return remote[0]
+
+
+def moved_main_base(root: Path, source_commit: str) -> str:
+    """The new main head to commit on top of, when main moved during generation.
+
+    That is safe only when the new commits leave every generation input alone,
+    for example a docs change: then the generated files are still current for
+    the new head. Otherwise generation has to run again.
+    """
+    git(root, "fetch", "--quiet", "origin", "refs/heads/main")
+    head = git(root, "rev-parse", "FETCH_HEAD").strip()
+    try:
+        git(root, "merge-base", "--is-ancestor", source_commit, head)
+    except subprocess.CalledProcessError:
+        explain_stop(
+            "main was rewritten",
+            f"Generation started from `{source_commit}`, but main (now `{head}`) no longer contains "
+            "that commit, so someone force-pushed or reset main. The generated files may not match "
+            "it, so nothing was committed.",
+            "What to do: once main is settled, run this workflow by hand from the Actions tab "
+            "(Run workflow on main). It regenerates everything that changed since the last "
+            "successful run.",
+        )
+        raise ValueError("main was rewritten during generation; rerun against its current head") from None
+    diff = git(root, "diff", "--name-only", "--no-renames", "-z", source_commit, head)
+    changed = [path for path in diff.split("\0") if path]
+    inputs = generation_inputs(changed)
+    if inputs:
+        listed = "\n".join(f"- `{path}`" for path in inputs[:20])
+        more = f"\n- and {len(inputs) - 20} more" if len(inputs) > 20 else ""
+        explain_stop(
+            "main moved and changed generation inputs",
+            f"Generation started from `{source_commit}`. While it ran, main moved to `{head}`, "
+            "and the new commits changed files that generation reads:",
+            listed + more,
+            "The generated files may not match the new main, so nothing was committed. Committing "
+            "them could publish bindings that miss or contradict those changes.",
+            "What happens next: the push that changed these files started its own generation run, "
+            "which may be queued behind this one. That run compares with the last successful run, "
+            "so it also covers everything this run generated. Nothing to do unless that run fails "
+            "too.",
+        )
+        shown = ", ".join(inputs[:5]) + (", ..." if len(inputs) > 5 else "")
+        raise ValueError(
+            f"main moved during generation and changed generation inputs ({shown}); "
+            "rerun against its current head"
+        )
+    return head
+
+
 def commit(root: Path, targets: list[Target], source_commit: str) -> bool:
     if not re.fullmatch(r"[0-9a-f]{40}", source_commit):
         raise ValueError("a full source commit is required")
@@ -333,24 +449,53 @@ def commit(root: Path, targets: list[Target], source_commit: str) -> bool:
     if not changed:
         summarize(f"{describe(targets)} bindings are current; no commit was created.")
         return False
-    remote = git(root, "ls-remote", "origin", "refs/heads/main").split()
-    if not remote or remote[0] != source_commit:
-        raise ValueError("main moved during generation; rerun against its current head")
+    # Check before staging, so a refused run leaves the checkout as it was.
+    base = source_commit if remote_main(root) == source_commit else moved_main_base(root, source_commit)
     git(root, "add", "-A", "--", *directories)
     git(
         root,
-        "-c",
-        "user.name=github-actions[bot]",
-        "-c",
-        "user.email=41898282+github-actions[bot]@users.noreply.github.com",
+        *BOT,
         "commit",
         "-m",
         f"chore(bindings): regenerate {describe(targets)} bindings",
         "-m",
         f"Generated and verified from {source_commit}.",
     )
-    git(root, "push", "origin", "HEAD:refs/heads/main")
+    for attempt in range(PUSH_ATTEMPTS):
+        if base != git(root, "rev-parse", "HEAD^").strip():
+            # The generated files do not overlap the new commits, so this never conflicts.
+            git(root, *BOT, "rebase", "--quiet", "--onto", base, "HEAD^")
+        try:
+            git(root, "push", "origin", "HEAD:refs/heads/main")
+            break
+        except subprocess.CalledProcessError:
+            if remote_main(root) == base:
+                explain_stop(
+                    "the push to main failed",
+                    "main did not move, so this is not a race with another merge. The git error "
+                    "is in the log above; usually the token cannot push to main, or branch "
+                    "protection refused the push.",
+                    "What to do: fix the cause, then run this workflow by hand from the Actions tab.",
+                )
+                raise  # main did not move, so the push failed for another reason
+            if attempt == PUSH_ATTEMPTS - 1:
+                explain_stop(
+                    "main kept moving",
+                    f"main moved {PUSH_ATTEMPTS} times between the check and the push. Each time "
+                    "the new commits left generation inputs alone, but the push never landed, so "
+                    "nothing was committed.",
+                    "What to do: run this workflow by hand from the Actions tab once merges slow "
+                    "down. It regenerates everything that changed since the last successful run.",
+                )
+                raise ValueError("main kept moving; rerun against its current head") from None
+            # main moved again between the check and the push.
+            base = moved_main_base(root, source_commit)
     generated_commit = git(root, "rev-parse", "HEAD").strip()
+    if base != source_commit:
+        summarize(
+            f"main moved during generation, but none of the new commits changed generation "
+            f"inputs, so the bindings were committed on top of `{base}`."
+        )
     summarize(
         f"Committed verified {describe(targets)} bindings to main: `{generated_commit}`."
     )

@@ -22,6 +22,13 @@ on:
       - 'tooling/extension-bindings/emitters/java/**'
       - 'tooling/extension-bindings/orchestrator/**'
       - 'tooling/extension-bindings/ci/**'
+  # A daily safety net. When a run failed for a reason outside the catalog (a
+  # download error, an Actions outage, a merge with [skip ci]) and no later push
+  # changed a generation input, nothing else would run again. This run picks up
+  # everything since the last successful automatic run, and when nothing is
+  # missing it selects no targets and ends within a minute.
+  schedule:
+    - cron: '41 4 * * *'
   workflow_dispatch:
     inputs:
       targets:
@@ -65,13 +72,17 @@ jobs:
         run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
 
       # Targets typed into a manual run win, then the BINDING_GENERATION_TARGETS
-      # variable as a fixed override. Otherwise a push regenerates only what
-      # changed since the last successful run of this workflow (or, when that
-      # cannot be read, since the commit before the push), so the changes of a run
-      # that failed or was cancelled are picked up by the next one: every package
-      # for a shared tool, one language for its emitter, a package whose catalog
-      # entry changed, and every package whose root extension is or depends on a
-      # changed extension. A manual run without targets regenerates everything.
+      # variable as a fixed override. Otherwise the run regenerates only what
+      # changed since the last successful push or scheduled run of this
+      # workflow (or, when that cannot be read, since the commit before the
+      # push), so the changes of a run that failed or was cancelled are picked up
+      # by the next one: every package for a shared tool, one language for its
+      # emitter, a package whose catalog entry changed, and every package whose
+      # root extension is or depends on a changed extension. A manual run without targets chooses the
+      # same way. Manual runs never count as the run to compare from, because one
+      # given a few targets leaves the others as they were. Push runs that used
+      # BINDING_GENERATION_TARGETS do count, so after clearing that variable, run
+      # this workflow once by hand with the targets set to all.
       - name: Choose the targets to regenerate
         id: targets
         shell: bash
@@ -155,4 +166,14 @@ jobs:
         with:
           token: ${{ secrets.DOCS_REPO_DISPATCH_TOKEN }}
           repository: runtimeconditions/runtimeconditions.github.io
+          event-type: extensions-updated
+
+      # The bot pushes with GITHUB_TOKEN, and such a push starts no other
+      # workflow, so notify-registry.yml never sees the generated commit.
+      - name: Rebuild the extension registry with the new bindings
+        if: steps.targets.outputs.targets != ''
+        uses: peter-evans/repository-dispatch@28959ce8df70de7be546dd1250a005dd32156697 # v4.0.1
+        with:
+          token: ${{ secrets.REGISTRY_DISPATCH_TOKEN }}
+          repository: runtimeconditions/extension-registry
           event-type: extensions-updated

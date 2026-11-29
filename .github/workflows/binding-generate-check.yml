@@ -1,0 +1,128 @@
+name: Check binding generation
+
+# Runs binding generation on a pull request for the targets it affects, the same
+# way binding-generate.yml does on main, but commits and notifies nothing.
+#
+# The other pull request checks test the normalizer on every catalog extension,
+# but the emitters only on their own fixtures. So an extension that an emitter
+# or the toolchain could not handle passed review, failed generation on main,
+# and blocked every later generation run there until it was fixed. This check
+# finds that before the merge.
+#
+# The tool, test and generation steps match binding-generate.yml; keep them the
+# same. The paths are its push paths plus this file, and a test checks that.
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/binding-generate.yml'
+      - '.github/actions/binding-tools/**'
+      - 'tooling/common/go_bindings.py'
+      - 'catalog/**'
+      - 'bindings/**/go/**'
+      - 'bindings/**/python/**'
+      - 'bindings/**/typescript/**'
+      - 'bindings/**/java/**'
+      - 'tooling/extension-bindings/packages.yaml'
+      - 'tooling/extension-bindings/toolchain.lock.yaml'
+      - 'tooling/extension-bindings/model/**'
+      - 'tooling/extension-bindings/normalizer/**'
+      - 'tooling/extension-bindings/emitters/go/**'
+      - 'tooling/extension-bindings/emitters/python/**'
+      - 'tooling/extension-bindings/emitters/typescript/**'
+      - 'tooling/extension-bindings/emitters/java/**'
+      - 'tooling/extension-bindings/orchestrator/**'
+      - 'tooling/extension-bindings/ci/**'
+      - '.github/workflows/binding-generate-check.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: binding-generation-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          # The whole history, so the pull request can be compared with its base.
+          fetch-depth: 0
+
+      - name: Set up Python for target selection
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.10'
+
+      - name: Install the target selection dependency
+        run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+
+      # The same selection as a push to main, compared with the pull request's base.
+      - name: Choose the targets the pull request affects
+        id: targets
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          selection="$RUNNER_TEMP/automatic-targets"
+          GITHUB_OUTPUT="$selection" python tooling/extension-bindings/ci/generation.py automatic \
+            --base "$BASE" --head HEAD
+          targets="$(sed -n 's/^targets=//p' "$selection")"
+          echo "INPUT_TARGETS=$targets" >> "$GITHUB_ENV"
+          echo "targets=$targets" >> "$GITHUB_OUTPUT"
+
+      - name: Prepare shared binding tools
+        if: steps.targets.outputs.targets != ''
+        uses: ./.github/actions/binding-tools
+        id: tools
+        with:
+          targets: ${{ env.INPUT_TARGETS }}
+
+      - name: Test generation helper and emitter tooling
+        if: steps.targets.outputs.targets != ''
+        shell: bash
+        env:
+          HAS_PYTHON: ${{ steps.tools.outputs.has-python }}
+          HAS_TYPESCRIPT: ${{ steps.tools.outputs.has-typescript }}
+          HAS_JAVA: ${{ steps.tools.outputs.has-java }}
+        run: |
+          set -euo pipefail
+          python -m unittest discover -s tooling/extension-bindings/ci -p 'test_*.py'
+          go -C tooling/extension-bindings/normalizer test -count=1 ./...
+          go -C tooling/extension-bindings/emitters/go test -count=1 ./...
+          go -C tooling/extension-bindings/orchestrator test -count=1 ./...
+          if [[ "$HAS_PYTHON" == true ]]; then
+            PYTHONPATH=tooling/extension-bindings/emitters/python/src \
+              "$RC_BINDINGS_PYTHON" -m pytest -q -p no:cacheprovider \
+              tooling/extension-bindings/emitters/python/tests \
+              --ignore=tooling/extension-bindings/emitters/python/tests/test_packages.py
+          fi
+          if [[ "$HAS_TYPESCRIPT" == true ]]; then
+            npm --prefix tooling/extension-bindings/emitters/typescript test
+          fi
+          if [[ "$HAS_JAVA" == true ]]; then
+            gradle --project-dir tooling/extension-bindings/emitters/java test --console=plain
+          fi
+
+      - name: Generate and verify bindings
+        if: steps.targets.outputs.targets != ''
+        env:
+          RC: ${{ steps.tools.outputs.rc }}
+          CORE_SCHEMA: ${{ steps.tools.outputs.core-schema }}
+        run: |
+          python tooling/extension-bindings/ci/generate-go.py update --targets "$INPUT_TARGETS" \
+            --rc "$RC" --core-schema "$CORE_SCHEMA"
+          python tooling/extension-bindings/ci/generate-python.py update --targets "$INPUT_TARGETS" \
+            --rc "$RC" --core-schema "$CORE_SCHEMA"
+          python tooling/extension-bindings/ci/generate-typescript.py update --targets "$INPUT_TARGETS" \
+            --rc "$RC" --core-schema "$CORE_SCHEMA"
+          python tooling/extension-bindings/ci/generate-java.py update --targets "$INPUT_TARGETS" \
+            --rc "$RC" --core-schema "$CORE_SCHEMA"

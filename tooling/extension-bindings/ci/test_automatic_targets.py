@@ -122,7 +122,7 @@ class AutomaticTargetTests(RepoTestCase):
 
         def opener(request, timeout):
             requests.append(request.full_url)
-            return io.BytesIO(json.dumps({"workflow_runs": [{"head_sha": sha}]}).encode())
+            return io.BytesIO(json.dumps({"workflow_runs": [{"head_sha": sha, "event": "push"}]}).encode())
 
         self.assertEqual(last_successful_head("org/repo", "token", opener=opener), sha)
         self.assertIn("/repos/org/repo/actions/workflows/binding-generate.yml/runs?branch=main&status=success", requests[0])
@@ -133,3 +133,18 @@ class AutomaticTargetTests(RepoTestCase):
             raise urllib.error.URLError("offline")
 
         self.assertIsNone(last_successful_head("org/repo", "token", opener=broken))
+
+    def test_manual_runs_never_count_as_the_place_to_compare_from(self) -> None:
+        # Newest first, as the Actions API lists them. The manual run may have
+        # regenerated only a few targets, so the scheduled run before it wins.
+        runs = [
+            {"head_sha": "c" * 40, "event": "workflow_dispatch"},
+            {"head_sha": "b" * 40, "event": "schedule"},
+            {"head_sha": "a" * 40, "event": "push"},
+        ]
+        listed = lambda request, timeout: io.BytesIO(json.dumps({"workflow_runs": runs}).encode())  # noqa: E731
+        self.assertEqual(last_successful_head("org/repo", "token", opener=listed), "b" * 40)
+        manual_only = lambda request, timeout: io.BytesIO(  # noqa: E731
+            json.dumps({"workflow_runs": runs[:1]}).encode()
+        )
+        self.assertIsNone(last_successful_head("org/repo", "token", opener=manual_only))
