@@ -12,6 +12,11 @@ RELEASE = ROOT / "releases/0.1.0/runtimeconditions.extension.yaml"
 MODEL_SCHEMAS = REPO / "tooling/extension-bindings/model"
 KIND = "aws.secrets_manager"
 SCOPES = ("secret", "service", "batch")
+# SHA-256 of the sorted, newline-terminated operation names in the pinned
+# AWS Smithy model linked in the extension README.
+SMITHY_OPERATION_NAMES_SHA256 = (
+    "c8521f4e3290000514fee574129468d156baa704c1a40c1714e05e088a184951"
+)
 
 
 def read_yaml(path):
@@ -123,25 +128,8 @@ def test_accepts_core_condition_fields(validators):
 def test_every_operation_matches_the_recorded_smithy_fingerprint_and_scope(
     release, validators
 ):
-    bridge = read_yaml(ROOT / "model/service-operations-semantic-bridge.yaml")
-    source = bridge["operationSource"]
-    assert bridge["extension"]["id"] == release["metadata"]["id"]
-    assert (
-        bridge["extension"]["conditionKind"]
-        == release["spec"]["kinds"][0]["name"]
-        == KIND
-    )
-    assert bridge["defaultCondition"] == {
-        "interfaceType": "secret",
-        "identityPath": "SecretId",
-    }
-
-    overrides = {
-        item["operation"]: item["primaryCondition"]["interfaceType"]
-        for item in bridge["operationMappings"]
-    }
-    assert len(overrides) == len(bridge["operationMappings"])
-    assert overrides == {
+    assert release["spec"]["kinds"][0]["name"] == KIND
+    non_secret_scopes = {
         "BatchGetSecretValue": "batch",
         "CreateSecret": "service",
         "GetRandomPassword": "service",
@@ -166,7 +154,7 @@ def test_every_operation_matches_the_recorded_smithy_fingerprint_and_scope(
         items = interface["properties"]["operations"]["items"]
         assert items["properties"]["name"]["enum"] == values
         for operation in values:
-            assert scope == overrides.get(operation, "secret")
+            assert scope == non_secret_scopes.get(operation, "secret")
             for candidate, validator in validators.items():
                 assert validator.is_valid(condition(candidate, operation)) == (
                     candidate == scope
@@ -180,10 +168,9 @@ def test_every_operation_matches_the_recorded_smithy_fingerprint_and_scope(
         )
 
     assert counts == {"secret": 21, "service": 4, "batch": 1}
-    assert len(operations) == len(set(operations)) == source["operationCount"] == 26
-    # Pin the sorted operation names from the reviewed Smithy service shape.
+    assert len(operations) == len(set(operations)) == 26
     digest = hashlib.sha256(("\n".join(sorted(operations)) + "\n").encode()).hexdigest()
-    assert digest == source["operationNamesSha256"]
+    assert digest == SMITHY_OPERATION_NAMES_SHA256
 
     for scope, validator in validators.items():
         assert not validator.is_valid(condition(scope, "UnknownOperation"))

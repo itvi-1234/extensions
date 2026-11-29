@@ -97,11 +97,9 @@ conditions:
 
 ## API source
 
-The [semantic bridge](model/service-operations-semantic-bridge.yaml) pins the
-[AWS Smithy model](https://github.com/aws/api-models-aws/blob/f231310cc68b985a403274fb88f0f3856fe3b52f/models/secrets-manager/service/2017-10-17/secrets-manager-2017-10-17.json).
-The release covers all 26 operations in that snapshot. The bridge records the
-reviewed operation count, digest, and scope decisions. The release is authored
-against that inventory so each field and operation has a description.
+The release covers all 26 operations in the pinned
+[AWS Smithy model](https://github.com/aws/api-models-aws/blob/f231310cc68b985a403274fb88f0f3856fe3b52f/models/secrets-manager/service/2017-10-17/secrets-manager-2017-10-17.json)
+for API version `2017-10-17`.
 
 Most operations take a required `SecretId` and use `secret`.
 `ValidateResourcePolicy` belongs to `service` because its `SecretId` is
