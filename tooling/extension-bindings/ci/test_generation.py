@@ -198,8 +198,14 @@ class CommitTests(RepoTestCase):
     def test_commit_rejects_main_moved_by_generation_inputs(self) -> None:
         self.push_from_other_clone("catalog/new-input.yaml", "new input\n")
         self.write("bindings/owner/go/new.go", "generated from older input\n")
-        with self.assertRaisesRegex(ValueError, r"changed generation inputs \(catalog/new-input.yaml\)"):
-            commit(self.root, self.targets, self.source)
+        summary = self.root.parent / "summary.md"
+        with patch.dict("os.environ", {"GITHUB_STEP_SUMMARY": str(summary)}):
+            with self.assertRaisesRegex(ValueError, r"changed generation inputs \(catalog/new-input.yaml\)"):
+                commit(self.root, self.targets, self.source)
+        explanation = summary.read_text(encoding="utf-8")
+        self.assertIn("Why this run stopped: main moved and changed generation inputs", explanation)
+        self.assertIn("- `catalog/new-input.yaml`", explanation)
+        self.assertIn("What happens next", explanation)
         self.assertEqual(git(self.root, "diff", "--cached", "--name-only"), "")
         self.assertEqual(git(self.root, "rev-parse", "HEAD").strip(), self.source)
 

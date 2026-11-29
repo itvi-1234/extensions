@@ -352,6 +352,11 @@ def generation_inputs(paths: list[str]) -> list[str]:
     return [path for path in paths if any(pattern.match(path) for pattern in INPUT_PATTERNS)]
 
 
+def explain_stop(title: str, *paragraphs: str) -> None:
+    """Say in the job summary why the commit step stopped and what happens next."""
+    summarize("\n\n".join([f"### Why this run stopped: {title}", *paragraphs]))
+
+
 def remote_main(root: Path) -> str:
     remote = git(root, "ls-remote", "origin", "refs/heads/main").split()
     if not remote:
@@ -371,11 +376,34 @@ def moved_main_base(root: Path, source_commit: str) -> str:
     try:
         git(root, "merge-base", "--is-ancestor", source_commit, head)
     except subprocess.CalledProcessError:
+        explain_stop(
+            "main was rewritten",
+            f"Generation started from `{source_commit}`, but main (now `{head}`) no longer contains "
+            "that commit, so someone force-pushed or reset main. The generated files may not match "
+            "it, so nothing was committed.",
+            "What to do: once main is settled, run this workflow by hand from the Actions tab "
+            "(Run workflow on main). It regenerates everything that changed since the last "
+            "successful run.",
+        )
         raise ValueError("main was rewritten during generation; rerun against its current head") from None
     diff = git(root, "diff", "--name-only", "--no-renames", "-z", source_commit, head)
     changed = [path for path in diff.split("\0") if path]
     inputs = generation_inputs(changed)
     if inputs:
+        listed = "\n".join(f"- `{path}`" for path in inputs[:20])
+        more = f"\n- and {len(inputs) - 20} more" if len(inputs) > 20 else ""
+        explain_stop(
+            "main moved and changed generation inputs",
+            f"Generation started from `{source_commit}`. While it ran, main moved to `{head}`, "
+            "and the new commits changed files that generation reads:",
+            listed + more,
+            "The generated files may not match the new main, so nothing was committed. Committing "
+            "them could publish bindings that miss or contradict those changes.",
+            "What happens next: the push that changed these files started its own generation run, "
+            "which may be queued behind this one. That run compares with the last successful run, "
+            "so it also covers everything this run generated. Nothing to do unless that run fails "
+            "too.",
+        )
         shown = ", ".join(inputs[:5]) + (", ..." if len(inputs) > 5 else "")
         raise ValueError(
             f"main moved during generation and changed generation inputs ({shown}); "
@@ -434,8 +462,23 @@ def commit(root: Path, targets: list[Target], source_commit: str) -> bool:
             break
         except subprocess.CalledProcessError:
             if remote_main(root) == base:
+                explain_stop(
+                    "the push to main failed",
+                    "main did not move, so this is not a race with another merge. The git error "
+                    "is in the log above; usually the token cannot push to main, or branch "
+                    "protection refused the push.",
+                    "What to do: fix the cause, then run this workflow by hand from the Actions tab.",
+                )
                 raise  # main did not move, so the push failed for another reason
             if attempt == PUSH_ATTEMPTS - 1:
+                explain_stop(
+                    "main kept moving",
+                    f"main moved {PUSH_ATTEMPTS} times between the check and the push. Each time "
+                    "the new commits left generation inputs alone, but the push never landed, so "
+                    "nothing was committed.",
+                    "What to do: run this workflow by hand from the Actions tab once merges slow "
+                    "down. It regenerates everything that changed since the last successful run.",
+                )
                 raise ValueError("main kept moving; rerun against its current head") from None
             # main moved again between the check and the push.
             base = moved_main_base(root, source_commit)
