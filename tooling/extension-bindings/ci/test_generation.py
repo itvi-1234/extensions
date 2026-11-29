@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from generation import commit, describe, git, of_language, select_targets
+import subprocess
+from pathlib import Path
+from unittest.mock import patch
+
+import yaml
+
+from generation import GENERATION_INPUTS, commit, describe, generation_inputs, git, of_language, select_targets
 from testsupport import RepoTestCase, run_script
 
 
@@ -170,20 +176,95 @@ class CommitTests(RepoTestCase):
         with self.assertRaisesRegex(ValueError, "index must be empty"):
             commit(self.root, self.targets, self.source)
 
-    def test_commit_rejects_moved_main_before_staging(self) -> None:
+    def push_from_other_clone(self, path: str, content: str, *, rewrite: bool = False) -> str:
+        """Push a commit to main from a second clone, as a concurrent merge would."""
         other = self.root.parent / "other"
-        git(self.root, "clone", "--branch", "main", str(self.remote), str(other))
-        git(other, "config", "user.name", "Test")
-        git(other, "config", "user.email", "test@example.invalid")
-        (other / "new-input.yaml").write_text("new input\n", encoding="utf-8")
+        if not other.exists():
+            git(self.root, "clone", "--quiet", "--branch", "main", str(self.remote), str(other))
+            git(other, "config", "user.name", "Test")
+            git(other, "config", "user.email", "test@example.invalid")
+        git(other, "fetch", "--quiet", "origin")
+        git(other, "checkout", "--quiet", "-B", "main", "origin/main")
+        if rewrite:
+            # History that does not contain the commit generation started from.
+            git(other, "checkout", "--quiet", "--orphan", "rewritten")
+        (other / path).parent.mkdir(parents=True, exist_ok=True)
+        (other / path).write_text(content, encoding="utf-8")
         git(other, "add", ".")
-        git(other, "commit", "-m", "Concurrent input")
-        git(other, "push", "origin", "HEAD:refs/heads/main")
+        git(other, "commit", "--quiet", "-m", f"Concurrent change to {path}")
+        git(other, "push", "--quiet", "--force", "origin", "HEAD:refs/heads/main")
+        return git(other, "rev-parse", "HEAD").strip()
+
+    def test_commit_rejects_main_moved_by_generation_inputs(self) -> None:
+        self.push_from_other_clone("catalog/new-input.yaml", "new input\n")
         self.write("bindings/owner/go/new.go", "generated from older input\n")
-        with self.assertRaisesRegex(ValueError, "main moved"):
+        with self.assertRaisesRegex(ValueError, r"changed generation inputs \(catalog/new-input.yaml\)"):
             commit(self.root, self.targets, self.source)
         self.assertEqual(git(self.root, "diff", "--cached", "--name-only"), "")
         self.assertEqual(git(self.root, "rev-parse", "HEAD").strip(), self.source)
+
+    def test_commit_goes_on_top_of_main_moved_only_by_other_files(self) -> None:
+        docs = self.push_from_other_clone("README.md", "new docs\n")
+        self.write("bindings/owner/go/new.go", "generated\n")
+        self.assertTrue(commit(self.root, self.targets, self.source))
+        head = git(self.root, "rev-parse", "HEAD").strip()
+        self.assertEqual(git(self.root, "ls-remote", "origin", "refs/heads/main").split()[0], head)
+        self.assertEqual(git(self.root, "rev-parse", "HEAD^").strip(), docs)
+        self.assertEqual(git(self.root, "show", "HEAD:README.md"), "new docs\n")
+        self.assertEqual(git(self.root, "show", "HEAD:bindings/owner/go/new.go"), "generated\n")
+        self.assertIn(f"Generated and verified from {self.source}.", git(self.root, "log", "-1", "--format=%B"))
+
+    def test_commit_rejects_rewritten_main(self) -> None:
+        self.push_from_other_clone("README.md", "rewritten\n", rewrite=True)
+        self.write("bindings/owner/go/new.go", "generated\n")
+        with self.assertRaisesRegex(ValueError, "rewritten"):
+            commit(self.root, self.targets, self.source)
+        self.assertEqual(git(self.root, "rev-parse", "HEAD").strip(), self.source)
+
+    def test_commit_retries_when_main_moves_again_before_the_push(self) -> None:
+        self.write("bindings/owner/go/new.go", "generated\n")
+        pushed = []
+
+        def racing_git(root, *args):
+            if args[:1] == ("push",) and not pushed:
+                pushed.append(self.push_from_other_clone("docs/guide.md", "guide\n"))
+            return git(root, *args)
+
+        with patch("generation.git", racing_git):
+            self.assertTrue(commit(self.root, self.targets, self.source))
+        self.assertEqual(git(self.root, "rev-parse", "HEAD^").strip(), pushed[0])
+        self.assertEqual(
+            git(self.root, "ls-remote", "origin", "refs/heads/main").split()[0],
+            git(self.root, "rev-parse", "HEAD").strip(),
+        )
+
+    def test_a_push_that_fails_for_another_reason_is_not_retried(self) -> None:
+        self.write("bindings/owner/go/new.go", "generated\n")
+        pushes = []
+
+        def failing_git(root, *args):
+            if args[:1] == ("push",):
+                pushes.append(args)
+                raise subprocess.CalledProcessError(128, ["git", *args], stderr="permission denied")
+            return git(root, *args)
+
+        with patch("generation.git", failing_git), self.assertRaises(subprocess.CalledProcessError):
+            commit(self.root, self.targets, self.source)
+        self.assertEqual(len(pushes), 1)
+
+    def test_generation_inputs_match_the_workflow_paths(self) -> None:
+        workflow = yaml.safe_load(
+            (Path(__file__).parents[3] / ".github/workflows/binding-generate.yml").read_text(encoding="utf-8")
+        )
+        self.assertEqual(list(GENERATION_INPUTS), workflow[True]["push"]["paths"])
+
+    def test_generation_inputs_follow_folder_boundaries(self) -> None:
+        self.assertEqual(
+            generation_inputs(
+                ["README.md", "bindings/cargo/x", "bindings/a/go/x.go", "bindings/a/README.md", "catalogx/a", "catalog/a/b"]
+            ),
+            ["bindings/a/go/x.go", "catalog/a/b"],
+        )
 
 
 if __name__ == "__main__":
