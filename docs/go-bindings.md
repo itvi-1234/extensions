@@ -5,8 +5,8 @@ profilers can read the declarations and emit a Profile. Consumers install them w
 GitHub credentials or private-module configuration. The modules require Go 1.25 or later (see each
 `bindings/<package>/go/go.mod`).
 
-Current published versions (all module paths, names and versions are declared in
-[`tooling/extension-bindings/packages.yaml`](https://extensions.runtimeconditions.io/)):
+Current published versions (all module paths, names and versions are declared at
+[Extensions](https://extensions.runtimeconditions.io/)):
 
 ```sh
 go get runtimeconditions.io/x/rc/common@v0.4.0
