@@ -6,7 +6,7 @@ GitHub credentials or private-module configuration. The modules require Go 1.25 
 `bindings/<package>/go/go.mod`).
 
 Current published versions (all module paths, names and versions are declared in
-[`tooling/extension-bindings/packages.yaml`](../tooling/extension-bindings/packages.yaml)):
+[`tooling/extension-bindings/packages.yaml`](https://extensions.runtimeconditions.io/)):
 
 ```sh
 go get runtimeconditions.io/x/rc/common@v0.4.0
