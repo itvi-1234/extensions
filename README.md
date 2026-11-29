@@ -19,22 +19,6 @@ edit (see [EXTENSION_RELEASES.md](EXTENSION_RELEASES.md)).
 - Profile specification: <https://github.com/runtimeconditions/spec> defines the Profile and extension formats
 - Tooling: [`rc-cli`](https://github.com/runtimeconditions/rc-cli) validates Profiles against the extensions they declare
 
-## Quickstart
-
-Clone the repo and run the catalog namespacing check (the same check CI runs):
-
-```console
-$ git clone https://github.com/runtimeconditions/extensions.git
-$ cd extensions
-$ python3 -m venv .venv && .venv/bin/pip install -r tooling/common/requirements.txt
-$ .venv/bin/python tooling/common/check_kind_namespacing.py
-All catalog extensions are namespaced correctly.
-```
-
-Next step: when you change an extension under `catalog/`, run the full check suite before opening a PR
-(CI runs the same commands): the exact commands are in [CONTRIBUTING.md](CONTRIBUTING.md), with the
-rationale in [local validation](docs/local-validation.md).
-
 ## What's here
 
 | Path | What it is |
