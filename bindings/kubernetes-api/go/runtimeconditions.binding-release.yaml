@@ -18,7 +18,7 @@ package:
     name: api
     packageKey: kubernetes-api
     publicationMode: github-tag
-    version: v0.1.0
+    version: v0.1.1
 packageDependencies: []
 provenance:
     mode: production
@@ -31,7 +31,7 @@ provenance:
         version: v0.4.0
         sha256: bd5a4ea6c28bfea5f6d91742533866b4e13c223edf73a8a71a4edf1de1b6d98e
     sourceDirectory: bindings/kubernetes-api/go
-    targetReleaseTag: bindings/kubernetes-api/go/v0.1.0
+    targetReleaseTag: bindings/kubernetes-api/go/v0.1.1
 rootExtension:
     id: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
     version: 0.1.0

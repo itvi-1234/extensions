@@ -20,7 +20,7 @@ database URL, add the env-configuration extension. When a more specific extensio
 such as aws.s3 for Amazon S3 or nats.service for NATS, use that one instead.
 
 ```sh
-go get runtimeconditions.io/x/rc/common@v0.4.0
+go get runtimeconditions.io/x/rc/common@v0.4.1
 ```
 
 Runtime Conditions extension: https://runtimeconditions.io/extensions/rc/common-integrations/v1alpha4/runtimeconditions.extension.yaml
