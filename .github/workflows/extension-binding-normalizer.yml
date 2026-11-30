@@ -5,7 +5,6 @@ on:
     paths:
       - ".github/workflows/extension-binding-normalizer.yml"
       - "catalog/**"
-      - "tooling/extension-bindings/IMPLEMENTATION.md"
       - "tooling/extension-bindings/README.md"
       - "tooling/extension-bindings/emitters/go/**"
       - "tooling/extension-bindings/emitters/java/**"
@@ -17,7 +16,6 @@ on:
     paths:
       - ".github/workflows/extension-binding-normalizer.yml"
       - "catalog/**"
-      - "tooling/extension-bindings/IMPLEMENTATION.md"
       - "tooling/extension-bindings/README.md"
       - "tooling/extension-bindings/emitters/go/**"
       - "tooling/extension-bindings/emitters/java/**"
