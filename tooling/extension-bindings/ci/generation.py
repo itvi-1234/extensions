@@ -268,10 +268,12 @@ def automatic_targets(root: Path, base: str, head: str = "HEAD") -> tuple[list[s
     """The targets a push from base to head needs regenerated, and why.
 
     A shared generation input regenerates every target; an emitter regenerates
-    its language; a changed or added package entry regenerates that package; a
-    changed catalog extension regenerates every package whose root extension is
-    it or depends on it; and an edited generated tree is regenerated to undo the
-    hand edit. Without a usable base every target is selected.
+    its language; a changed or added package entry regenerates that package and,
+    in the same language, every package that depends on it, because each
+    dependent records the version it was generated against; a changed catalog
+    extension regenerates every package whose root extension is it or depends on
+    it; and an edited generated tree is regenerated to undo the hand edit.
+    Without a usable base every target is selected.
     """
     targets = load_targets(root / CATALOG_FILE)
     every = sorted(targets)
@@ -312,16 +314,35 @@ def automatic_targets(root: Path, base: str, head: str = "HEAD") -> tuple[list[s
     if CATALOG_FILE in changed:
         old = (_yaml_at(root, base, CATALOG_FILE) or {}).get("packages", {}) or {}
         new = (_yaml_at(root, head, CATALOG_FILE) or {}).get("packages", {}) or {}
+        entries: set[tuple[str, str]] = set()
         for key, package in new.items():
             before = old.get(key)
             if before is None:
                 add({f"{key}:{language}" for language in package.get("languages", {})}, f"package {key} is new")
+                entries.update((key, language) for language in package.get("languages", {}))
                 continue
             shared = {name: value for name, value in package.items() if name != "languages"}
             shared_before = {name: value for name, value in before.items() if name != "languages"}
             for language, config in package.get("languages", {}).items():
                 if shared != shared_before or config != (before.get("languages") or {}).get(language):
                     add({f"{key}:{language}"}, f"package {key} changed")
+                    entries.add((key, language))
+        if entries:
+            # A dependent records the version of each package it depends on, so a
+            # version bump would otherwise leave it pointing at the old release.
+            graph = _extension_graph(root, head)
+            for key, package in new.items():
+                closure = _closure(graph, str(package.get("rootExtension", "")))
+                for language in package.get("languages", {}):
+                    providers = sorted(
+                        provider
+                        for provider, provider_language in entries
+                        if provider != key
+                        and provider_language == language
+                        and str(new[provider].get("rootExtension", "")) in closure
+                    )
+                    if providers:
+                        add({f"{key}:{language}"}, f"package {providers[0]}, which it depends on, changed")
 
     extension_files = [path for path in changed if path.startswith("catalog/") and path.endswith((".yaml", ".yml"))]
     if extension_files:
