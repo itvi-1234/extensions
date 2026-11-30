@@ -30,14 +30,14 @@ package:
 packageDependencies:
     - artifact:
         kind: go-module-zip
-        sha256: a0e602ef9a433f81eb5297133edd33fee64ce1e3f06467770a477e2c441f53f2
+        sha256: c982069b1c565e0ec32639140be679f18190a2cc7df2ba6c68ef4d9aba770d4a
       compatibleVersionRange:
-        minimumInclusive: v0.4.0
+        minimumInclusive: v0.4.1
         nextBreakingExclusive: v0.5.0
       coordinate: runtimeconditions.io/x/rc/common
       extension: https://runtimeconditions.io/extensions/rc/common-integrations/v1alpha4/runtimeconditions.extension.yaml
       name: common
-      testedVersion: v0.4.0
+      testedVersion: v0.4.1
 provenance:
     mode: production
     orchestrator:
