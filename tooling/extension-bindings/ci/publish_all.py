@@ -153,9 +153,9 @@ def inspect(package: Package, versions: set[str] | None, execute: bool) -> Findi
     if package.language == "typescript":
         return Finding(
             package, FIRST_RELEASE,
-            "not on npm yet. npm only accepts a trusted publisher for a package that exists, so publish this "
-            "first version once with an npm token, then add binding-publish-npm.yml as its trusted publisher",
-            blocking=execute,
+            "not on npm yet, so this first version is staged with the NPM_STAGE_TOKEN secret. Approve it on "
+            "npmjs.com under Staged Packages with 2FA, and before its next release add binding-publish-npm.yml "
+            "as its trusted publisher",
         )
     if package.language == "python":
         return Finding(

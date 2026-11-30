@@ -26,7 +26,8 @@ jobs:
     timeout-minutes: 20
     permissions:
       contents: read
-      # Trusted publishing: npm accepts this workflow's OIDC identity, so no npm token is stored.
+      # Trusted publishing: npm accepts this workflow's OIDC identity for packages
+      # that are already on npm, so no publishing token is stored for them.
       id-token: write
     env:
       INPUT_TARGETS: ${{ inputs.targets }}
@@ -53,6 +54,10 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
           package-manager-cache: false
 
+      # Node 24.11.0 ships an older npm; staged publishing needs 11.15.0 or later.
+      - name: Install npm with staged publishing
+        run: npm install --global npm@11.15.0
+
       - name: Install the pinned emitter dependencies, which provide the TypeScript compiler
         working-directory: tooling/extension-bindings/emitters/typescript
         run: npm ci --ignore-scripts
@@ -60,8 +65,13 @@ jobs:
       - name: Test the publication helper
         run: python -m unittest discover -s tooling/extension-bindings/ci -p 'test_publish_npm.py'
 
-      - name: Build and check the committed packages, then publish them
+      # A package that is not on npm yet cannot use trusted publishing, so its first
+      # release is staged with NPM_STAGE_TOKEN, a stage-only token: staging
+      # publishes nothing until a maintainer approves it on npmjs.com with 2FA.
+      - name: Build and check the committed packages, then publish or stage them
         shell: bash
+        env:
+          NPM_STAGE_TOKEN: ${{ secrets.NPM_STAGE_TOKEN }}
         run: |
           set -euo pipefail
           args=()

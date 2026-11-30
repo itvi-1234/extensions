@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import os
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -56,11 +57,11 @@ class NpmPublicationTests(RepoTestCase):
         with self.assertRaisesRegex(ValueError, "cycle"):
             script.publication_order(packages)
 
-    def test_trusted_publishing_needs_a_recent_npm(self) -> None:
-        for version in ("11.5.1\n", "11.6.0", "12.0.0-pre.1"):
+    def test_staged_publishing_needs_a_recent_npm(self) -> None:
+        for version in ("11.15.0\n", "11.16.2", "12.0.0-pre.1"):
             script.check_npm_version(version)
-        for version in ("10.8.2", "11.5.0"):
-            with self.assertRaisesRegex(ValueError, "11.5.1 or later"):
+        for version in ("10.8.2", "11.5.1", "11.14.9"):
+            with self.assertRaisesRegex(ValueError, "11.15.0 or later"):
                 script.check_npm_version(version)
 
     def test_a_package_must_match_its_catalog_entry(self) -> None:
@@ -84,11 +85,11 @@ class NpmPublicationTests(RepoTestCase):
 
     def test_publication_skips_versions_that_are_already_on_npm(self) -> None:
         def run(command, cwd, **options):
-            return SimpleNamespace(stdout="11.6.0\n")
+            return SimpleNamespace(stdout="11.15.0\n")
 
         with patch.object(script, "run", side_effect=run) as runner, patch.object(
             script, "already_published", side_effect=lambda name, version: name == "@example/addon"
-        ):
+        ), patch.object(script, "npm_status", return_value="published"):
             script.publish(self.root, self.targets, True)
         publishes = [
             call for call in runner.call_args_list if call.args[0][:2] == ["npm", "publish"]
@@ -101,12 +102,12 @@ class NpmPublicationTests(RepoTestCase):
 
     def test_an_unselected_dependency_is_built_but_not_published(self) -> None:
         def run(command, cwd, **options):
-            return SimpleNamespace(stdout="11.6.0\n")
+            return SimpleNamespace(stdout="11.15.0\n")
 
         targets = select_targets(self.catalog, "owner:typescript")
         with patch.object(script, "run", side_effect=run) as runner, patch.object(
             script, "already_published", return_value=False
-        ) as published:
+        ) as published, patch.object(script, "npm_status", return_value="published"):
             script.publish(self.root, targets, True)
         commands = self.commands(runner.call_args_list)
         builds = [command[3] for command in commands if command[0] == "node"]
@@ -129,7 +130,7 @@ class NpmPublicationTests(RepoTestCase):
             if command[0] == "node":
                 directory = Path(command[3]).parent
                 copied.append(sorted(path.name for path in directory.iterdir()))
-            return SimpleNamespace(stdout="11.6.0\n")
+            return SimpleNamespace(stdout="11.15.0\n")
 
         with patch.object(script, "run", side_effect=run):
             script.publish(self.root, self.targets, False)
@@ -140,8 +141,73 @@ class NpmPublicationTests(RepoTestCase):
     def test_publication_refuses_an_old_npm(self) -> None:
         with patch.object(
             script, "run", return_value=SimpleNamespace(stdout="10.8.2\n")
-        ), self.assertRaisesRegex(ValueError, "npm 11.5.1"):
+        ), self.assertRaisesRegex(ValueError, "npm 11.15.0"):
             script.publish(self.root, self.targets, True)
+
+    def run_publication(self, statuses: dict[str, str], token: str | None):
+        def run(command, cwd, **options):
+            return SimpleNamespace(stdout="11.15.0\n")
+
+        environment = {key: value for key, value in os.environ.items() if key != "NPM_STAGE_TOKEN"}
+        if token:
+            environment["NPM_STAGE_TOKEN"] = token
+        with patch.object(script, "run", side_effect=run) as runner, patch.object(
+            script, "already_published", return_value=False
+        ), patch.object(script, "npm_status", side_effect=lambda name: statuses[name]), patch.dict(
+            "os.environ", environment, clear=True
+        ):
+            script.publish(self.root, self.targets, True)
+        return runner
+
+    def test_a_first_release_is_staged_with_the_stage_token(self) -> None:
+        runner = self.run_publication({"@example/addon": "missing", "@example/owner": "published"}, "stage-token")
+        stages = [call for call in runner.call_args_list if call.args[0][:3] == ["npm", "stage", "publish"]]
+        self.assertEqual(len(stages), 1)
+        self.assertTrue(str(stages[0].args[1]).endswith("node_modules/@example/addon"))
+        self.assertEqual(stages[0].kwargs["env"]["NODE_AUTH_TOKEN"], "stage-token")
+        publishes = [call for call in runner.call_args_list if call.args[0][:2] == ["npm", "publish"]]
+        self.assertEqual(len(publishes), 1)
+        self.assertTrue(str(publishes[0].args[1]).endswith("node_modules/@example/owner"))
+        self.assertNotIn("env", publishes[0].kwargs)
+
+    def test_a_first_release_without_the_token_publishes_nothing(self) -> None:
+        def run(command, cwd, **options):
+            return SimpleNamespace(stdout="11.15.0\n")
+
+        environment = {key: value for key, value in os.environ.items() if key != "NPM_STAGE_TOKEN"}
+        statuses = {"@example/addon": "missing", "@example/owner": "published"}
+        with patch.object(script, "run", side_effect=run) as runner, patch.object(
+            script, "already_published", return_value=False
+        ), patch.object(script, "npm_status", side_effect=lambda name: statuses[name]), patch.dict(
+            "os.environ", environment, clear=True
+        ), self.assertRaisesRegex(ValueError, "@example/addon not on npm yet.*NPM_STAGE_TOKEN"):
+            script.publish(self.root, self.targets, True)
+        # The check runs before anything is built, staged or published.
+        self.assertEqual([call.args[0] for call in runner.call_args_list], [["npm", "--version"]])
+
+    def test_a_staged_first_release_waits_for_approval(self) -> None:
+        runner = self.run_publication({"@example/addon": "staged", "@example/owner": "published"}, None)
+        commands = self.commands(runner.call_args_list)
+        self.assertFalse(any(command[:3] == ["npm", "stage", "publish"] for command in commands))
+        self.assertEqual(sum(command[:2] == ["npm", "publish"] for command in commands), 1)
+
+    def test_npm_status_reads_the_registry(self) -> None:
+        def view(stdout="", stderr="", code=0):
+            return SimpleNamespace(returncode=code, stdout=stdout, stderr=stderr)
+
+        cases = [
+            (view(code=1, stderr="npm error code E404"), "missing"),
+            (view(stdout='"0.0.0-stage"'), "staged"),
+            (view(stdout='["0.0.0-stage", "0.1.0"]'), "published"),
+            (view(stdout='["0.1.0"]'), "published"),
+        ]
+        for result, expected in cases:
+            with self.subTest(expected=expected), patch("subprocess.run", return_value=result):
+                self.assertEqual(script.npm_status("@example/addon"), expected)
+        with patch("subprocess.run", return_value=view(code=1, stderr="network down")), self.assertRaisesRegex(
+            ValueError, "could not read"
+        ):
+            script.npm_status("@example/addon")
 
     def test_publication_needs_the_emitter_dependencies(self) -> None:
         (self.root / "tooling/extension-bindings/emitters/typescript/node_modules/typescript/bin/tsc").unlink()

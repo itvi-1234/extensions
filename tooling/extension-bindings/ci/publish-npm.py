@@ -1,4 +1,15 @@
-"""Build the committed TypeScript bindings and publish them to npm with trusted publishing."""
+"""Build the committed TypeScript bindings and publish them to npm.
+
+A package that is already on npm is published with trusted publishing: npm
+accepts this workflow's OIDC identity, so no token is used.
+
+npm cannot trust a workflow for a package that does not exist yet. So the first
+release of a new package is staged instead, with the stage-only token in
+NPM_STAGE_TOKEN. Staging needs no 2FA and publishes nothing: npm shows the
+package with a 0.0.0-stage placeholder until a maintainer approves the staged
+version on npmjs.com with 2FA. The maintainer then adds a trusted publisher to
+the package, and later releases use trusted publishing like the others.
+"""
 
 from __future__ import annotations
 
@@ -17,7 +28,10 @@ from generation import Target, of_language, select_targets, summarize
 LANGUAGE = "typescript"
 TOOLING = Path("tooling/extension-bindings")
 EMITTER = TOOLING / "emitters/typescript"
-MINIMUM_NPM = (11, 5, 1)
+# Staged publishing needs npm 11.15.0; trusted publishing alone needs 11.5.1.
+MINIMUM_NPM = (11, 15, 0)
+STAGE_TOKEN = "NPM_STAGE_TOKEN"
+STAGE_PLACEHOLDER = "0.0.0-stage"
 
 
 def read_package(root: Path, catalog: dict, target: Target) -> dict:
@@ -84,7 +98,7 @@ def check_npm_version(version: str) -> None:
     numbers = tuple(int(part) for part in version.strip().split("-")[0].split(".")[:3])
     if numbers < MINIMUM_NPM:
         raise ValueError(
-            "trusted publishing needs npm "
+            "staged and trusted publishing need npm "
             + ".".join(map(str, MINIMUM_NPM))
             + f" or later, but npm {version.strip()} is installed"
         )
@@ -101,6 +115,23 @@ def already_published(name: str, version: str) -> bool:
         text=True,
     )
     return result.returncode == 0 and result.stdout.strip() == version
+
+
+def npm_status(name: str) -> str:
+    """Whether a package is on npm: "published", "missing", or "staged" when only
+    the placeholder of a staged first release exists, waiting for approval."""
+    result = subprocess.run(
+        ["npm", "view", name, "versions", "--json"],
+        capture_output=True,
+        text=True,
+    )
+    if result.returncode != 0:
+        if "E404" in result.stderr:
+            return "missing"
+        raise ValueError(f"could not read {name} from npm: {result.stderr.strip()}")
+    versions = json.loads(result.stdout or "[]")
+    versions = [versions] if isinstance(versions, str) else versions
+    return "staged" if set(versions) <= {STAGE_PLACEHOLDER} else "published"
 
 
 def publish(root: Path, targets: list[Target], execute: bool) -> None:
@@ -121,7 +152,23 @@ def publish(root: Path, targets: list[Target], execute: bool) -> None:
         packages[package["name"]] = package
         directories[package["name"]] = root / target[1]
     build_only = add_unselected_dependencies(root, catalog, packages, directories)
+    statuses: dict[str, str] = {}
+    if execute:
+        # Decide every package before publishing any, so a missing token stops
+        # the run before it has published only some of them.
+        for package_name in packages:
+            if package_name not in build_only and not already_published(
+                package_name, packages[package_name]["version"]
+            ):
+                statuses[package_name] = npm_status(package_name)
+        first_releases = sorted(name for name, status in statuses.items() if status == "missing")
+        if first_releases and not os.environ.get(STAGE_TOKEN):
+            raise ValueError(
+                f"{', '.join(first_releases)} not on npm yet. A first release is staged with the "
+                f"stage-only token in the {STAGE_TOKEN} secret, which is not set."
+            )
     published = []
+    staged = []
     with tempfile.TemporaryDirectory(prefix="npm-bindings-") as name:
         # Each package is built where its dependencies resolve, from the same
         # committed tree a consumer would receive.
@@ -141,16 +188,37 @@ def publish(root: Path, targets: list[Target], execute: bool) -> None:
                 )
                 continue
             run(["npm", "pack", "--dry-run", "--ignore-scripts"], destination, capture_output=True)
+            status = statuses.get(package_name)
             if not execute:
                 summarize(f"Built and checked {package_name}@{version}; dry run, nothing was published.")
-            elif already_published(package_name, version):
+            elif status is None:
                 summarize(f"{package_name}@{version} is already on npm; skipped.")
+            elif status == "staged":
+                summarize(
+                    f"{package_name} has a staged first release waiting for approval on npmjs.com "
+                    "(Staged Packages); skipped."
+                )
+            elif status == "missing":
+                run(
+                    ["npm", "stage", "publish", "--access", "public", "--ignore-scripts"],
+                    destination,
+                    env={**os.environ, "NODE_AUTH_TOKEN": os.environ[STAGE_TOKEN]},
+                )
+                staged.append(f"{package_name}@{version}")
+                summarize(f"Staged {package_name}@{version} as its first release.")
             else:
                 run(["npm", "publish", "--access", "public", "--ignore-scripts"], destination)
                 published.append(f"{package_name}@{version}")
                 summarize(f"Published {package_name}@{version}.")
     if execute:
         summarize("Published to npm: " + (", ".join(published) if published else "nothing new."))
+        if staged:
+            summarize(
+                "Staged, waiting for a maintainer: " + ", ".join(staged) + ". Approve each one on "
+                "npmjs.com under Staged Packages, with 2FA. Before the next release of these "
+                "packages, add a trusted publisher to each (npm trust github), then publish "
+                "within two days."
+            )
 
 
 def main() -> None:
