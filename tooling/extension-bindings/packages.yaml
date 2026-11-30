@@ -10,7 +10,7 @@ packages:
       go:
         coordinate: runtimeconditions.io/x/aws/s3
         name: s3
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/aws-s3/go
         languageVersion: 1.25.0
         publicationMode: github-tag
@@ -115,7 +115,7 @@ packages:
       go:
         coordinate: runtimeconditions.io/x/rc/common
         name: common
-        version: 0.4.0
+        version: 0.4.1
         sourceDirectory: bindings/common-integrations/go
         languageVersion: 1.25.0
         publicationMode: github-tag
@@ -360,7 +360,7 @@ packages:
       go:
         coordinate: runtimeconditions.io/x/kubernetes/api
         name: api
-        version: 0.1.0
+        version: 0.1.1
         sourceDirectory: bindings/kubernetes-api/go
         languageVersion: 1.25.0
         publicationMode: github-tag
@@ -395,7 +395,7 @@ packages:
       go:
         coordinate: runtimeconditions.io/x/nats/service
         name: service
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/nats-service/go
         languageVersion: 1.25.0
         publicationMode: github-tag
