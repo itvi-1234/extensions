@@ -82,6 +82,21 @@ class AutomaticTargetTests(RepoTestCase):
         self.assertEqual(targets, ["fresh:go", "owner:python"])
         self.assertTrue(any("package fresh is new" in reason for reason in reasons))
 
+    def test_a_package_version_bump_regenerates_its_dependents_in_that_language(self) -> None:
+        # owner depends on addon, and records the addon version it was generated against.
+        self.packages["addon"]["languages"]["go"]["version"] = "0.1.1"
+        self.write_catalog()
+        head = self.commit_all("Bump addon")
+        targets, reasons = automatic_targets(self.root, self.base, head)
+        self.assertEqual(targets, ["addon:go", "owner:go"], "owner has no Python dependency on addon")
+        self.assertIn("package addon, which it depends on, changed: owner:go", reasons)
+
+    def test_a_dependent_bump_leaves_what_it_depends_on_alone(self) -> None:
+        self.packages["owner"]["languages"]["go"]["version"] = "0.2.0"
+        self.write_catalog()
+        head = self.commit_all("Bump owner")
+        self.assertEqual(automatic_targets(self.root, self.base, head)[0], ["owner:go"])
+
     def test_a_hand_edit_to_generated_source_is_regenerated(self) -> None:
         targets = self.after({"bindings/owner/go/stale.go": "edited by hand\n"})
         self.assertEqual(targets, ["owner:go"])
