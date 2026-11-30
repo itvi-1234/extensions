@@ -64,9 +64,9 @@ class PlanTests(unittest.TestCase):
         self.assertEqual(script.inspect(python, {"0.2.0"}, True).status, script.NEW_VERSION)
         first_npm = script.inspect(typescript, None, True)
         self.assertEqual(first_npm.status, script.FIRST_RELEASE)
-        self.assertTrue(first_npm.blocking, "npm cannot take a first release through trusted publishing")
-        self.assertIn("npm token", first_npm.note)
-        self.assertFalse(script.inspect(typescript, None, False).blocking, "a dry run only reports it")
+        self.assertFalse(first_npm.blocking, "a first npm release is staged, not refused")
+        self.assertIn("NPM_STAGE_TOKEN", first_npm.note)
+        self.assertIn("Staged Packages", first_npm.note)
         first_pypi = script.inspect(python, None, True)
         self.assertFalse(first_pypi.blocking)
         self.assertIn("pending trusted publisher", first_pypi.note)
@@ -92,12 +92,12 @@ class PlanTests(unittest.TestCase):
         self.assertIn("| example-common | Python | PyPI | 0.3.0 | new version |", table)
         self.assertIn("| @example/env | TypeScript | npm | 0.4.0 | published |", table)
 
-    def test_a_real_run_with_a_first_npm_release_is_blocked(self) -> None:
+    def test_a_real_run_with_a_first_npm_release_goes_ahead_to_stage_it(self) -> None:
         _, pending, blocked = script.preflight(
             self.root, "env", "typescript", True, lookup=lambda item: None
         )
         self.assertEqual(pending, ["typescript"])
-        self.assertTrue(blocked)
+        self.assertFalse(blocked)
 
 
 class FakeGitHub:
