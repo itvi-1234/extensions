@@ -4,7 +4,9 @@ A dry run builds and checks every selected package, with sources and Javadoc jar
 throwaway local repository so that a package finds the selected packages it depends on. A real run signs each
 package and uploads it with manual release: the Portal validates the upload, and nothing is public until someone
 presses Publish on the deployment. With --auto-publish, the Portal publishes each upload once it passes
-validation, and the script waits until Maven Central serves it before uploading a package that depends on it.
+validation. The packages go up in waves: a wave holds every package whose selected dependencies came in earlier
+waves, all of its uploads go up one after another, and then the script waits for the whole wave at once until
+Maven Central serves it. So the long wait for Central happens once per wave, not once per package.
 Versions already on Maven Central are never uploaded again.
 """
 
@@ -154,6 +156,23 @@ def publication_order(packages: dict[Coordinate, dict]) -> list[Coordinate]:
     return ordered
 
 
+def publication_waves(packages: dict[Coordinate, dict]) -> list[list[Coordinate]]:
+    """Group the selected packages so each wave depends only on selected packages in earlier waves."""
+    by_name = {(group, artifact): (group, artifact, version) for group, artifact, version in packages}
+    level: dict[Coordinate, int] = {}
+    for coordinate in publication_order(packages):
+        needs = [
+            level[selected]
+            for group, artifact, spec in packages[coordinate]["dependencies"]
+            if (selected := by_name.get((group, artifact))) is not None and in_range(selected[2], spec)
+        ]
+        level[coordinate] = 1 + max(needs, default=-1)
+    waves: list[list[Coordinate]] = [[] for _ in range(1 + max(level.values(), default=-1))]
+    for coordinate in publication_order(packages):
+        waves[level[coordinate]].append(coordinate)
+    return waves
+
+
 def run(command: list[str], cwd: Path) -> subprocess.CompletedProcess:
     return subprocess.run(command, cwd=cwd, check=True, text=True)
 
@@ -170,25 +189,24 @@ def check_dependencies(coordinate: Coordinate, dependencies: list[Coordinate]) -
 
 
 def auto_publish_settings(pom_text: str) -> str:
-    """The release settings with automatic publishing: the plugin publishes a validated deployment and waits for it."""
-    for old, new in (
-        ("<autoPublish>false</autoPublish>", "<autoPublish>true</autoPublish>"),
-        ("<waitUntil>validated</waitUntil>", "<waitUntil>published</waitUntil>"),
-    ):
-        if old not in pom_text:
-            raise ValueError(f"the release profile has no {old}; cannot publish automatically")
-        pom_text = pom_text.replace(old, new)
-    return pom_text
+    """The release settings with automatic publishing. The plugin still waits only until the upload is validated,
+    so a bad upload fails at once; the Portal then publishes it while the next package uploads."""
+    for required in ("<autoPublish>false</autoPublish>", "<waitUntil>validated</waitUntil>"):
+        if required not in pom_text:
+            raise ValueError(f"the release profile has no {required}; cannot publish automatically")
+    return pom_text.replace("<autoPublish>false</autoPublish>", "<autoPublish>true</autoPublish>")
 
 
 def wait_until_public(
-    coordinate: Coordinate, timeout: float = 3600, poll: float = 60, sleep=time.sleep, clock=time.monotonic
+    coordinates: list[Coordinate], timeout: float = 3600, poll: float = 60, sleep=time.sleep, clock=time.monotonic
 ) -> None:
-    """Wait until Maven Central serves a published version, so packages that depend on it can be built."""
+    """Wait until Maven Central serves every given version, checking all of them on each poll."""
     deadline = clock() + timeout
-    while not already_published(coordinate):
+    pending = list(coordinates)
+    while pending := [coordinate for coordinate in pending if not already_published(coordinate)]:
         if clock() > deadline:
-            raise ValueError(f"{':'.join(coordinate)} was published but is not on Maven Central after {int(timeout)}s")
+            names = ", ".join(":".join(coordinate) for coordinate in pending)
+            raise ValueError(f"{names} published but not on Maven Central after {int(timeout)}s")
         sleep(poll)
 
 
@@ -208,38 +226,48 @@ def publish(root: Path, targets: list[Target], execute: bool, auto: bool = False
         package = read_pom(root, catalog, target)
         packages[package["coordinate"]] = package
     done = []
+    # A real run with auto publishing waits for Central once per wave; otherwise one wave holds every package.
+    waves = publication_waves(packages) if execute and auto else [publication_order(packages)]
     with tempfile.TemporaryDirectory(prefix="maven-bindings-") as name:
         workspace = Path(name)
         local_repository = workspace / "repository"
-        for coordinate in publication_order(packages):
-            label = ":".join(coordinate)
-            if already_published(coordinate):
-                summarize(f"{label} is already on Maven Central; skipped.")
-                continue
-            copy = workspace / "sources" / coordinate[1]
-            shutil.copytree(packages[coordinate]["directory"], copy, ignore=shutil.ignore_patterns("target"))
-            if execute:
-                check_dependencies(coordinate, packages[coordinate]["dependencies"])
-                if auto:
-                    # Only this temporary copy changes; the committed package keeps manual publishing.
-                    pom_file = copy / "pom.xml"
-                    pom_file.write_text(auto_publish_settings(pom_file.read_text(encoding="utf-8")), encoding="utf-8")
-                run(["mvn", "-B", "-Prelease", "deploy"], copy)
-                if auto:
-                    wait_until_public(coordinate)
-                    summarize(f"Uploaded and published {label}; it is on Maven Central.")
+        for wave in waves:
+            uploaded: list[Coordinate] = []
+            for coordinate in wave:
+                label = ":".join(coordinate)
+                if already_published(coordinate):
+                    summarize(f"{label} is already on Maven Central; skipped.")
+                    continue
+                copy = workspace / "sources" / coordinate[1]
+                shutil.copytree(packages[coordinate]["directory"], copy, ignore=shutil.ignore_patterns("target"))
+                if execute:
+                    check_dependencies(coordinate, packages[coordinate]["dependencies"])
+                    if auto:
+                        # Only this temporary copy changes; the committed package keeps manual publishing.
+                        pom_file = copy / "pom.xml"
+                        pom_file.write_text(
+                            auto_publish_settings(pom_file.read_text(encoding="utf-8")), encoding="utf-8"
+                        )
+                    run(["mvn", "-B", "-Prelease", "deploy"], copy)
+                    if auto:
+                        uploaded.append(coordinate)
+                        summarize(f"Uploaded {label}; it passed validation and the Portal is publishing it.")
+                    else:
+                        summarize(
+                            f"Uploaded {label} to the Central Portal and it passed validation. It is not public "
+                            f"until someone presses Publish on the deployment at {DEPLOYMENTS}."
+                        )
                 else:
-                    summarize(
-                        f"Uploaded {label} to the Central Portal and it passed validation. It is not public until "
-                        f"someone presses Publish on the deployment at {DEPLOYMENTS}."
+                    run(
+                        ["mvn", "-B", "-Prelease", "-Dgpg.skip=true", f"-Dmaven.repo.local={local_repository}", "install"],
+                        copy,
                     )
-            else:
-                run(
-                    ["mvn", "-B", "-Prelease", "-Dgpg.skip=true", f"-Dmaven.repo.local={local_repository}", "install"],
-                    copy,
-                )
-                summarize(f"Built and checked {label}, with sources and Javadoc jars; dry run, nothing was uploaded.")
-            done.append(label)
+                    summarize(f"Built and checked {label}, with sources and Javadoc jars; dry run, nothing was uploaded.")
+                done.append(label)
+            if uploaded:
+                # One wait for the whole wave; the next wave depends on these being on Central.
+                wait_until_public(uploaded)
+                summarize("On Maven Central: " + ", ".join(":".join(coordinate) for coordinate in uploaded) + ".")
     summarize(("Uploaded: " if execute else "Would upload: ") + (", ".join(done) if done else "nothing new."))
     return len(done)
 

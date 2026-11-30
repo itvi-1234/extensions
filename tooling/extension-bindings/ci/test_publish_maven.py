@@ -200,7 +200,9 @@ class MavenPublicationTests(RepoTestCase):
     def test_auto_publish_turns_on_publishing_in_the_release_settings(self) -> None:
         settings = "<autoPublish>false</autoPublish><waitUntil>validated</waitUntil>"
         self.assertEqual(
-            script.auto_publish_settings(settings), "<autoPublish>true</autoPublish><waitUntil>published</waitUntil>"
+            script.auto_publish_settings(settings),
+            "<autoPublish>true</autoPublish><waitUntil>validated</waitUntil>",
+            "the plugin waits only for validation; the script waits for Central once per wave",
         )
         with self.assertRaisesRegex(ValueError, "cannot publish automatically"):
             script.auto_publish_settings("<project/>")
@@ -215,7 +217,7 @@ class MavenPublicationTests(RepoTestCase):
         def deploy(command, directory):
             text = (directory / "pom.xml").read_text(encoding="utf-8")
             self.assertIn("<autoPublish>true</autoPublish>", text)
-            self.assertIn("<waitUntil>published</waitUntil>", text)
+            self.assertIn("<waitUntil>validated</waitUntil>", text)
             uploaded.append(directory.name)
             public.add(directory.name)
 
@@ -231,10 +233,68 @@ class MavenPublicationTests(RepoTestCase):
     def test_waiting_for_central_gives_up_after_the_timeout(self) -> None:
         ticks = iter(range(0, 10000, 100))
         with patch.object(script, "already_published", return_value=False), self.assertRaisesRegex(
-            ValueError, "is not on Maven Central after 300s"
+            ValueError, "addon:0.1.0 published but not on Maven Central after 300s"
         ):
-            script.wait_until_public((GROUP, "addon", "0.1.0"), timeout=300, poll=1, sleep=lambda _: None,
+            script.wait_until_public([(GROUP, "addon", "0.1.0")], timeout=300, poll=1, sleep=lambda _: None,
                                      clock=lambda: next(ticks))
+
+    def test_waves_hold_packages_whose_selected_dependencies_came_earlier(self) -> None:
+        a, b, c, d = ((GROUP, name, "0.1.0") for name in "abcd")
+        packages = {
+            a: {"dependencies": []},
+            b: {"dependencies": []},
+            c: {"dependencies": [(GROUP, "a", "0.1.0")]},
+            d: {"dependencies": [(GROUP, "c", "0.1.0"), (GROUP, "elsewhere", "1.0.0")]},
+        }
+        self.assertEqual(script.publication_waves(packages), [[a, b], [c], [d]])
+
+    def test_waiting_checks_every_pending_version_on_each_poll(self) -> None:
+        a, b = (GROUP, "a", "0.1.0"), (GROUP, "b", "0.1.0")
+        public: set[str] = set()
+        polls = []
+
+        def sleep(_):
+            polls.append(sorted(public))
+            public.add("a" if len(polls) == 1 else "b")
+
+        with patch.object(script, "already_published", side_effect=lambda coordinate: coordinate[1] in public):
+            script.wait_until_public([a, b], poll=1, sleep=sleep)
+        self.assertEqual(polls, [[], ["a"]], "both versions are checked together, not one after the other")
+
+    def auto_release(self, dependencies: dict[str, list[str] | None]) -> list:
+        release = "<profiles><autoPublish>false</autoPublish><waitUntil>validated</waitUntil></profiles></project>"
+        for key, needs in dependencies.items():
+            self.write(f"bindings/{key}/java/pom.xml", pom(key, dependencies=needs).replace("</project>", release))
+        events: list = []
+        public: set[str] = set()
+
+        def deploy(command, directory):
+            events.append(("upload", directory.name))
+
+        def wait(coordinates, **_):
+            events.append(("wait", sorted(coordinate[1] for coordinate in coordinates)))
+            public.update(coordinate[1] for coordinate in coordinates)
+
+        def on_central(coordinate):
+            return coordinate[1] in public
+
+        with patch.object(script, "run", side_effect=deploy), patch.object(
+            script, "wait_until_public", side_effect=wait
+        ), patch.object(script, "already_published", side_effect=on_central), patch.object(
+            script, "available", side_effect=on_central
+        ):
+            script.publish(self.root, self.targets, True, auto=True)
+        return events
+
+    def test_independent_packages_upload_first_and_wait_together(self) -> None:
+        events = self.auto_release({"addon": None, "owner": None})
+        self.assertEqual(events, [("upload", "addon"), ("upload", "owner"), ("wait", ["addon", "owner"])])
+
+    def test_a_dependent_waits_only_for_the_wave_before_it(self) -> None:
+        events = self.auto_release({"addon": None, "owner": ["addon"]})
+        self.assertEqual(
+            events, [("upload", "addon"), ("wait", ["addon"]), ("upload", "owner"), ("wait", ["owner"])]
+        )
 
     def test_other_languages_are_not_published(self) -> None:
         targets = select_targets(self.catalog, "owner:go")
