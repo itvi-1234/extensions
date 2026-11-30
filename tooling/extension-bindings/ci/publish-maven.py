@@ -5,8 +5,10 @@ throwaway local repository so that a package finds the selected packages it depe
 package and uploads it with manual release: the Portal validates the upload, and nothing is public until someone
 presses Publish on the deployment. With --auto-publish, the Portal publishes each upload once it passes
 validation. The packages go up in waves: a wave holds every package whose selected dependencies came in earlier
-waves, all of its uploads go up one after another, and then the script waits for the whole wave at once until
-Maven Central serves it. So the long wait for Central happens once per wave, not once per package.
+waves, and all of its uploads go up one after another, each waiting only until the Portal validates it. Before the
+next wave, the script waits for the whole wave at once until Maven Central serves it, because the next wave is
+built against it. Nothing depends on the last wave, so the run ends once its uploads are validated and the Portal
+finishes publishing them on its own.
 Versions already on Maven Central are never uploaded again.
 """
 
@@ -231,7 +233,7 @@ def publish(root: Path, targets: list[Target], execute: bool, auto: bool = False
     with tempfile.TemporaryDirectory(prefix="maven-bindings-") as name:
         workspace = Path(name)
         local_repository = workspace / "repository"
-        for wave in waves:
+        for number, wave in enumerate(waves):
             uploaded: list[Coordinate] = []
             for coordinate in wave:
                 label = ":".join(coordinate)
@@ -264,10 +266,17 @@ def publish(root: Path, targets: list[Target], execute: bool, auto: bool = False
                     )
                     summarize(f"Built and checked {label}, with sources and Javadoc jars; dry run, nothing was uploaded.")
                 done.append(label)
-            if uploaded:
-                # One wait for the whole wave; the next wave depends on these being on Central.
+            if uploaded and number < len(waves) - 1:
+                # The next wave is built against these, so they must be on Central first.
                 wait_until_public(uploaded)
                 summarize("On Maven Central: " + ", ".join(":".join(coordinate) for coordinate in uploaded) + ".")
+            elif uploaded:
+                # Nothing selected depends on the last wave, so the run does not wait for Central.
+                summarize(
+                    "Validated, and the Portal is publishing them: "
+                    + ", ".join(":".join(coordinate) for coordinate in uploaded)
+                    + f". They usually appear on Maven Central within 30 minutes; see {DEPLOYMENTS}."
+                )
     summarize(("Uploaded: " if execute else "Would upload: ") + (", ".join(done) if done else "nothing new."))
     return len(done)
 

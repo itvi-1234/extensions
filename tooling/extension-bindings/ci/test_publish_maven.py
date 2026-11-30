@@ -286,14 +286,16 @@ class MavenPublicationTests(RepoTestCase):
             script.publish(self.root, self.targets, True, auto=True)
         return events
 
-    def test_independent_packages_upload_first_and_wait_together(self) -> None:
+    def test_packages_nothing_depends_on_are_uploaded_without_waiting(self) -> None:
         events = self.auto_release({"addon": None, "owner": None})
-        self.assertEqual(events, [("upload", "addon"), ("upload", "owner"), ("wait", ["addon", "owner"])])
+        self.assertEqual(events, [("upload", "addon"), ("upload", "owner")], "nothing depends on them, so no wait")
 
     def test_a_dependent_waits_only_for_the_wave_before_it(self) -> None:
         events = self.auto_release({"addon": None, "owner": ["addon"]})
         self.assertEqual(
-            events, [("upload", "addon"), ("wait", ["addon"]), ("upload", "owner"), ("wait", ["owner"])]
+            events,
+            [("upload", "addon"), ("wait", ["addon"]), ("upload", "owner")],
+            "only the wave that owner is built against is waited for",
         )
 
     def test_other_languages_are_not_published(self) -> None:
