@@ -93,11 +93,13 @@ class CardTests(unittest.TestCase):
         self.assertTrue(text.startswith(script.MARKER))
         self.assertIn("| PyPI Project Name | example-new (one publisher each) |", text)
         self.assertIn("| Environment name | pypi |", text)
-        self.assertIn("npm stage list @example/waiting", text)
+        self.assertIn("Staged Packages", text)
         # The staged package needs a publisher once approved, like the untrusted one.
         self.assertIn("for p in @example/untrusted @example/waiting; do", text)
         self.assertIn("nothing to do before the merge", text)
-        self.assertIn("npm trust github @example/fresh", text)
+        # A new package gets its trusted publisher with its next release, not now.
+        self.assertNotIn("@example/fresh --file", text)
+        self.assertNotIn("npm stage", text)
         self.assertIn("No setup needed (1)", text)
 
     def test_nothing_to_do_says_so(self) -> None:

@@ -9,7 +9,7 @@ The pull request's packages are the targets a push to main would regenerate
 yet will be published after the merge, so it is looked up on that registry:
 
 npm    A package that is not on npm gets its first release staged by the publish
-       workflow, and a maintainer approves it. A package whose only version is
+       workflow, and a maintainer approves it on npmjs.com. A package whose only version is
        the staged placeholder is still waiting for that approval. A package
        whose latest version was not published by trusted publishing has no
        trusted publisher yet, so the publish workflow would get a 404; the card
@@ -174,14 +174,9 @@ def card(findings: list[Finding]) -> str:
             "#### npm: approve the staged first release",
             "",
             f"{bold(names)} {'has' if len(names) == 1 else 'have'} a staged first release that nobody approved, "
-            "so the package does not exist on npm yet. Find the stage id and approve it (asks for 2FA):",
-            "",
-            "```sh",
-            *[f"npm stage list {name}" for name in names],
-            "npm stage approve <stage-id>",
-            "```",
-            "",
-            "Then add its trusted publisher with the command in the next step.",
+            "so the package does not exist on npm yet. On npmjs.com, open **Staged Packages** and approve "
+            f"{'it' if len(names) == 1 else 'each one'} (asks for 2FA). Then add the trusted publisher with the "
+            "command in the next step.",
         ]
     trust = by_state.get(NPM_NO_TRUST, []) + by_state.get(NPM_STAGED, [])
     if trust:
@@ -206,14 +201,11 @@ def card(findings: list[Finding]) -> str:
             "#### npm: new packages, nothing to do before the merge",
             "",
             f"{bold(names)} {'is' if len(names) == 1 else 'are'} not on npm yet. The publish workflow stages the "
-            "first release with the stage-only token. After that run, approve it and add the trusted publisher, "
-            "so later releases need no token:",
+            "first release with the stage-only token. After that run, open **Staged Packages** on npmjs.com and "
+            f"approve {'it' if len(names) == 1 else 'each one'} (asks for 2FA).",
             "",
-            "```sh",
-            *[f"npm stage list {name}" for name in names],
-            "npm stage approve <stage-id>",
-            trust_command(names),
-            "```",
+            "Do not add the trusted publisher yet: npm drops one that is not used within 2 days. The card on the "
+            "pull request with the next release gives the command.",
         ]
     rest = [
         f"- **{finding.package.name}** {finding.package.version}: "
