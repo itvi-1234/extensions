@@ -182,6 +182,13 @@ It takes package keys (or `all`), a checkbox per language, `dry_run`, and
    and the `pypi` and `maven-central` environments still ask for approval. The
    per-registry workflows also stay usable on their own.
 
+Before the merge, **Publishing setup card** (`publish-setup-card.yml`)
+comments on every pull request that can change bindings with the npm and PyPI
+setup its packages need: a pending PyPI publisher for a new project, with the
+values to type in; the approval of a staged npm release; or the `npm trust`
+command for packages that have no trusted publisher yet. It reads public
+registry data only, and later pushes update the same comment.
+
 Maven Central uploads are published by hand in the Portal unless
 `maven_auto_publish` (or `auto_publish` on `binding-publish-maven.yml`) is set.
 Then each upload is published once it passes validation, and the workflow waits

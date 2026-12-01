@@ -271,6 +271,11 @@ class CommitTests(RepoTestCase):
             [*GENERATION_INPUTS, ".github/workflows/binding-generate-check.yml"],
             paths("binding-generate-check.yml", "pull_request"),
         )
+        # The publishing setup card looks at the same pull requests.
+        self.assertEqual(
+            [*GENERATION_INPUTS, ".github/workflows/publish-setup-card.yml"],
+            paths("publish-setup-card.yml", "pull_request_target"),
+        )
 
     def test_generation_inputs_follow_folder_boundaries(self) -> None:
         self.assertEqual(
