@@ -1,8 +1,8 @@
 """Tell maintainers which registry setup a pull request needs before its packages publish.
 
 publish-setup-card.yml runs this on every pull request that can change
-generated bindings and posts the result as one comment, which later pushes
-update in place.
+generated bindings, and publish-setup-card-comment.yml posts the result as one
+comment, which later pushes update in place.
 
 The pull request's packages are the targets a push to main would regenerate
 (generation.automatic_targets). Each one whose version is not on its registry
@@ -19,8 +19,8 @@ PyPI   A project that is not on PyPI needs a pending trusted publisher, and the
        project's trusted publisher, so a project that exists needs nothing.
 
 Go and Maven Central need no setup. Everything here reads public registry
-data, so the check needs no token. The script reads the pull request only as
-data: it parses YAML and runs git, and never runs code from the pull request.
+data, so the check needs no token. It parses YAML and runs git, and never runs
+code from the pull request's packages.
 """
 
 from __future__ import annotations

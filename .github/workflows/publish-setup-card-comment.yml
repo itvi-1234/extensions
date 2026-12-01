@@ -1,0 +1,68 @@
+name: Publishing setup card comment
+
+# Posts the card that publish-setup-card.yml saved, as one comment on its pull
+# request, and updates that comment on later pushes. It is created when
+# something needs doing; once it exists it is kept up to date, so it also says
+# when everything is set up.
+#
+# workflow_run runs this file from main with a token that can comment, also
+# for pull requests from forks, which pull_request cannot. It checks nothing
+# out and runs nothing from the pull request. The artifact is treated as text:
+# the card becomes the comment body, and the flag must be true or false.
+
+on:
+  workflow_run:
+    workflows: [Publishing setup card]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - name: Download the card
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: publish-setup-card
+          path: ${{ runner.temp }}/card
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      # A fork's pull request is not listed on the run, so it is found by its
+      # branch and must still point at the commit the card was made for.
+      - name: Post or update the comment
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_OWNER: ${{ github.event.workflow_run.head_repository.owner.login }}
+          HEAD_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          card="$RUNNER_TEMP/card/card.md"
+          needed="$(sed -n 's/^needed=//p' "$RUNNER_TEMP/card/outputs")"
+          if [[ "$needed" != true && "$needed" != false ]]; then
+            echo "The card's flag is neither true nor false." >&2
+            exit 1
+          fi
+          number="$(gh api --method GET "repos/$REPO/pulls" -f state=open -f "head=$HEAD_OWNER:$HEAD_BRANCH" \
+            --jq ".[] | select(.head.sha == \"$HEAD_SHA\") | .number" | head -n 1)"
+          if [[ -z "$number" ]]; then
+            echo "No open pull request points at $HEAD_SHA any more; a newer run will comment."
+            exit 0
+          fi
+          existing="$(gh api --paginate "repos/$REPO/issues/$number/comments" \
+            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- publish-setup-card -->"))) | .id' \
+            | head -n 1)"
+          if [[ -n "$existing" ]]; then
+            gh api --method PATCH "repos/$REPO/issues/comments/$existing" -F "body=@$card" > /dev/null
+          elif [[ "$needed" == true ]]; then
+            gh api "repos/$REPO/issues/$number/comments" -F "body=@$card" > /dev/null
+          fi

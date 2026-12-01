@@ -187,7 +187,9 @@ comments on every pull request that can change bindings with the npm and PyPI
 setup its packages need: a pending PyPI publisher for a new project, with the
 values to type in; the approval of a staged npm release; or the `npm trust`
 command for packages that have no trusted publisher yet. It reads public
-registry data only, and later pushes update the same comment.
+registry data only, and later pushes update the same comment. A second
+workflow, `publish-setup-card-comment.yml`, posts it, so pull requests from
+forks get the comment too.
 
 Maven Central uploads are published by hand in the Portal unless
 `maven_auto_publish` (or `auto_publish` on `binding-publish-maven.yml`) is set.
