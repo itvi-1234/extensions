@@ -11,6 +11,7 @@ from pathlib import Path
 import subprocess
 import sys
 import tempfile
+import time
 from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import HTTPRedirectHandler, Request, build_opener, urlopen
@@ -22,6 +23,15 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "common"))
 from go_bindings import GoBinding, load_bindings, validate_source
 from serialization import read_document
 from generation import git, select_targets, summarize
+
+# Right after a tag push, Go's checksum database can ask GitHub for the tag
+# before GitHub serves it, answer "unknown revision", and cache that answer for
+# up to about 30 minutes. Waiting a little after the push usually avoids it, and
+# the smoke test retries for longer than that cache lasts.
+TAG_SETTLE_SECONDS = 60
+SMOKE_RETRY_SECONDS = 120
+SMOKE_ATTEMPTS = 20
+NOT_VISIBLE_YET = ("404 Not Found", "unknown revision", "invalid version")
 
 SUFFIXES = (".module.zip", ".source.zip", ".runtimeconditions.binding-model.yaml",
             ".runtimeconditions.binding-release.yaml", ".runtimeconditions.bindings.yaml",
@@ -265,6 +275,7 @@ def promote(root: Path, bindings: list[GoBinding], output: Path, github: GitHub,
     if new_tags:
         # All new module versions become available together. Never move a tag.
         git(root, "push", "--atomic", "origin", *("refs/tags/" + tag for tag in new_tags))
+        time.sleep(TAG_SETTLE_SECONDS)
     for binding in bindings:
         release = releases[binding.tag] or github.create(binding, source)
         existing = {asset["name"] for asset in release["assets"]}
@@ -273,6 +284,24 @@ def promote(root: Path, bindings: list[GoBinding], output: Path, github: GitHub,
                 github.upload(release, name, path)
         github.finish(release)
         summarize(f"Published `{binding.module}@v{binding.version}`: " + release["html_url"])
+
+
+def go_get(module: str, consumer: Path, env: dict[str, str]) -> None:
+    """go get a module version, waiting while Go's servers do not see a new tag yet."""
+    for attempt in range(1, SMOKE_ATTEMPTS + 1):
+        result = subprocess.run(["go", "get", module], cwd=consumer, env=env, capture_output=True, text=True)
+        sys.stderr.write(result.stderr)
+        if result.returncode == 0:
+            return
+        if attempt == SMOKE_ATTEMPTS or not any(text in result.stderr for text in NOT_VISIBLE_YET):
+            raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
+        print(
+            f"{module} is not visible to Go yet (attempt {attempt} of {SMOKE_ATTEMPTS}); "
+            f"Go's servers may still cache an answer from before the tag existed. Trying again in "
+            f"{SMOKE_RETRY_SECONDS} seconds.",
+            flush=True,
+        )
+        time.sleep(SMOKE_RETRY_SECONDS)
 
 
 def smoke(bindings: list[GoBinding]) -> None:
@@ -288,7 +317,7 @@ def smoke(bindings: list[GoBinding]) -> None:
                 (consumer / "go.mod").write_text("module consumer.invalid/bindings\n\ngo 1.25\n", encoding="utf-8")
                 (consumer / "main.go").write_text(
                     f'package main\nimport "{binding.module}"\nvar _ {binding.name}.Declaration\nfunc main() {{}}\n', encoding="utf-8")
-                subprocess.run(["go", "get", binding.module + "@v" + binding.version], cwd=consumer, env=env, check=True)
+                go_get(binding.module + "@v" + binding.version, consumer, env)
                 subprocess.run(["go", "build", "./..."], cwd=consumer, env=env, check=True)
         summarize(f"Fresh consumer installation and unaliased imports passed with GOPROXY={proxy}.")
 

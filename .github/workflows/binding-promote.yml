@@ -64,7 +64,9 @@ jobs:
   publish:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    # The smoke test can wait about 40 minutes for Go's checksum database to see
+    # new tags; see SMOKE_ATTEMPTS in publish.py.
+    timeout-minutes: 60
     permissions:
       contents: write
     env:
