@@ -144,11 +144,11 @@ def card(findings: list[Finding]) -> str:
     bold = lambda names: ", ".join(f"**{name}**" for name in names)  # noqa: E731
     lines = [MARKER, "### Publishing setup", ""]
     if not any(state in ACTION for state in by_state):
-        lines += ["Nothing to set up on npm or PyPI before this pull request is published."]
+        lines += ["Nothing to set up on npm or PyPI before these packages are published."]
     else:
         lines += [
-            "For maintainers. Do these steps before you run the publish workflows for this pull request, "
-            "or that run fails for the packages below. They need an account with write access to the package.",
+            "For maintainers. Do these steps before these packages are published, or the publish run fails "
+            "for them. They need an account with write access to the package.",
         ]
     if names := by_state.get(PYPI_NEW):
         lines += [

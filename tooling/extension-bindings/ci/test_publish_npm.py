@@ -32,6 +32,10 @@ class NpmPublicationTests(RepoTestCase):
         self.package("owner", "@example/owner", {"@example/addon": "^0.1.0"})
         self.write("tooling/extension-bindings/emitters/typescript/node_modules/typescript/bin/tsc", "")
         self.targets = select_targets(self.catalog, "owner:typescript,addon:typescript")
+        # Every published package has a trusted publisher unless a test says otherwise.
+        trusted = patch.object(script, "has_trusted_publisher", return_value=True)
+        self.trusted = trusted.start()
+        self.addCleanup(trusted.stop)
 
     def package(self, key: str, name: str, dependencies: dict | None = None, version: str = "0.1.0") -> None:
         self.write(
@@ -190,6 +194,30 @@ class NpmPublicationTests(RepoTestCase):
         commands = self.commands(runner.call_args_list)
         self.assertFalse(any(command[:3] == ["npm", "stage", "publish"] for command in commands))
         self.assertEqual(sum(command[:2] == ["npm", "publish"] for command in commands), 1)
+
+    def test_a_package_without_trusted_publishing_gets_the_trust_command(self) -> None:
+        self.trusted.return_value = False
+        summaries = []
+        with patch.object(script, "summarize", side_effect=summaries.append):
+            self.run_publication({"@example/addon": "published", "@example/owner": "published"}, None)
+        warning = next(text for text in summaries if text.startswith("⚠️"))
+        self.assertIn("for p in @example/addon @example/owner; do", warning)
+        self.assertIn("Pending validation", warning)
+
+    def test_npm_refusing_an_untrusted_package_says_why(self) -> None:
+        self.trusted.side_effect = lambda name, version: name != "@example/addon"
+
+        def run(command, cwd, **options):
+            if command[:2] == ["npm", "publish"] and str(cwd).endswith("@example/addon"):
+                raise script.subprocess.CalledProcessError(1, command)
+            return SimpleNamespace(stdout="11.15.0\n")
+
+        with patch.object(script, "run", side_effect=run), patch.object(
+            script, "already_published", return_value=False
+        ), patch.object(script, "npm_status", return_value="published"), self.assertRaisesRegex(
+            ValueError, "npm refused @example/addon: it has no trusted publisher"
+        ):
+            script.publish(self.root, self.targets, True)
 
     def test_npm_status_reads_the_registry(self) -> None:
         def view(stdout="", stderr="", code=0):

@@ -175,6 +175,12 @@ It takes package keys (or `all`), a checkbox per language, `dry_run`, and
      stops in preflight, before publishing anything, when an npm package would
      need its first release.
    - **Maven Central and Go** need no setup for a new package.
+   When an npm or PyPI package needs setup first, the summary starts with the
+   same publishing setup card that pull requests get, with the values and
+   commands to use, and a real run stops there before publishing anything. Do
+   the steps, then run it again with `setup_done` ticked. The registries do not
+   show a pending PyPI publisher, or an npm trusted publisher that is still
+   Pending validation, so the workflow cannot see that the steps are done.
 2. One job per language with something new starts that registry's own workflow
    (`binding-promote.yml`, `binding-publish-pypi.yml`, `binding-publish-npm.yml`,
    `binding-publish-maven.yml`) and waits for it. Because each registry is still

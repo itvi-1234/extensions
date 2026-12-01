@@ -9,7 +9,13 @@ preflight  Looks up every selected package on its registry and reports, per
            publisher be added to a package that already exists, and PyPI needs a
            pending trusted publisher for a project that does not exist yet. A
            real run stops before publishing anything when npm would need a first
-           release, and warns about a PyPI first release.
+           release, and warns about a PyPI first release. When an npm or PyPI
+           package needs setup first, such as an npm trust command, the
+           publishing setup card from publish_setup.py goes above the plan, and
+           a real run stops there until it is run again with --setup-done.
+           Registries do not show a pending PyPI publisher or an npm trusted
+           publisher that is still Pending validation, so only the maintainer
+           can say the steps are done.
 
 dispatch   Starts one of the per-registry publish workflows (binding-promote.yml,
            binding-publish-pypi.yml, binding-publish-npm.yml or
@@ -37,6 +43,7 @@ from typing import Callable
 import yaml
 
 from generation import LANGUAGES, summarize, write_outputs
+import publish_setup
 
 TOOLING = Path("tooling/extension-bindings")
 WORKFLOWS = {
@@ -188,6 +195,30 @@ def preflight(
     return findings, pending, any(item.blocking for item in findings)
 
 
+def setup_card(findings: list[Finding], get: publish_setup.Fetch = publish_setup.fetch) -> str | None:
+    """The publishing setup card for the npm and PyPI versions this run would publish, when any need setup."""
+    chosen = [
+        publish_setup.Package(f"{item.package.key}:{item.package.language}", item.package.language,
+                              item.package.coordinate, item.package.version)
+        for item in findings
+        if item.package.language in ("python", "typescript") and item.status != PUBLISHED
+    ]
+    setup = publish_setup.inspect(chosen, get)
+    if not any(item.state in publish_setup.ACTION for item in setup):
+        return None
+    return publish_setup.card(setup).removeprefix(publish_setup.MARKER + "\n")
+
+
+def setup_stop(card: str | None, execute: bool, setup_done: bool) -> str | None:
+    """Why a real run stops on the setup card, or None when it goes on."""
+    if card is None or not execute or setup_done:
+        return None
+    return (
+        "⛔ This run stopped before publishing anything, because the packages above need registry setup first. "
+        "Do the steps in the card, then run this workflow again with the same packages and **setup_done** ticked."
+    )
+
+
 def report(findings: list[Finding], execute: bool) -> str:
     lines = [
         f"## Binding publication plan ({'real run' if execute else 'dry run'})",
@@ -264,6 +295,7 @@ def main() -> None:
     check.add_argument("--packages", default="all", help="comma-separated package keys, or all")
     check.add_argument("--languages", default="all", help="comma-separated go, python, typescript, java, or all")
     check.add_argument("--execute", action="store_true", help="a real run, which stops on blocking findings")
+    check.add_argument("--setup-done", action="store_true", help="the steps in the publishing setup card are done")
     start = commands.add_parser("dispatch", help="run one language's publish workflow and wait for it")
     start.add_argument("--root", type=Path, default=Path.cwd())
     start.add_argument("--language", required=True, choices=list(WORKFLOWS))
@@ -277,6 +309,17 @@ def main() -> None:
     try:
         if args.command == "preflight":
             findings, pending, blocked = preflight(root, args.packages, args.languages, args.execute)
+            # Setup a maintainer must do first goes above the plan, where it is seen.
+            card = setup_card(findings)
+            if card:
+                summarize(card)
+            if stop := setup_stop(card, args.execute, args.setup_done):
+                summarize(stop)
+                summarize(report(findings, args.execute))
+                write_outputs(languages="[]", blocked="true")
+                sys.exit(1)
+            if card and args.execute:
+                summarize("setup_done is ticked, so the run goes on with the steps above taken as done.")
             summarize(report(findings, args.execute))
             if blocked:
                 summarize("⛔ A real run cannot publish these first releases. Nothing was published.")
