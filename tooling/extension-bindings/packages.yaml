@@ -25,7 +25,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/aws-s3'
         name: '@runtimeconditions/aws-s3'
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/aws-s3/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -122,7 +122,7 @@ packages:
       python:
         coordinate: runtimeconditions-common-integrations
         name: runtimeconditions_common_integrations
-        version: 0.3.0
+        version: 0.3.1
         sourceDirectory: bindings/common-integrations/python
         languageVersion: 3.12.10
         publicationMode: registry
@@ -270,7 +270,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/google-analytics'
         name: '@runtimeconditions/google-analytics'
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/google-analytics/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -305,7 +305,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/gpu'
         name: '@runtimeconditions/gpu'
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/gpu/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -332,7 +332,7 @@ packages:
       python:
         coordinate: runtimeconditions-kafka-service
         name: runtimeconditions_kafka_service
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/kafka-service/python
         languageVersion: 3.12.10
         publicationMode: registry
@@ -340,7 +340,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/kafka-service'
         name: '@runtimeconditions/kafka-service'
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/kafka-service/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -367,7 +367,7 @@ packages:
       python:
         coordinate: runtimeconditions-kubernetes-api
         name: runtimeconditions_kubernetes_api
-        version: 0.1.0
+        version: 0.1.1
         sourceDirectory: bindings/kubernetes-api/python
         languageVersion: 3.12.10
         publicationMode: registry
@@ -375,7 +375,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/kubernetes-api'
         name: '@runtimeconditions/kubernetes-api'
-        version: 0.1.0
+        version: 0.1.1
         sourceDirectory: bindings/kubernetes-api/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -515,7 +515,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/source-control'
         name: '@runtimeconditions/source-control'
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/source-control/typescript
         languageVersion: 20.19.6
         publicationMode: registry
