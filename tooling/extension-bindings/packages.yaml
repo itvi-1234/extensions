@@ -95,7 +95,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/aws-sqs'
         name: '@runtimeconditions/aws-sqs'
-        version: 0.2.0
+        version: 0.2.1
         sourceDirectory: bindings/aws-sqs/typescript
         languageVersion: 20.19.6
         publicationMode: registry
