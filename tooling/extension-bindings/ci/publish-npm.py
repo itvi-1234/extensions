@@ -24,6 +24,8 @@ from pathlib import Path
 import yaml
 
 from generation import Target, of_language, select_targets, summarize
+from publish_setup import NPM_NO_TRUST, fetch, npm_state, trust_command
+from publish_setup import Package as SetupPackage
 
 LANGUAGE = "typescript"
 TOOLING = Path("tooling/extension-bindings")
@@ -117,6 +119,30 @@ def already_published(name: str, version: str) -> bool:
     return result.returncode == 0 and result.stdout.strip() == version
 
 
+def has_trusted_publisher(name: str, version: str) -> bool:
+    """Whether the latest version on npm came through trusted publishing.
+
+    npm does not show trusted publisher settings publicly, so one added in the
+    last two days, still Pending validation, looks the same as none.
+    """
+    return npm_state(SetupPackage(f"{name}:typescript", "typescript", name, version), fetch) != NPM_NO_TRUST
+
+
+def untrusted_warning(names: list[str]) -> str:
+    return "\n".join(
+        [
+            f"⚠️ {', '.join(names)}: the latest version on npm was not published through trusted publishing, "
+            "so npm refuses this workflow with a 404 unless a trusted publisher was added since. If you added "
+            "it in the last 2 days and npmjs.com shows Pending validation, this run validates it. Otherwise "
+            "add it (asks for 2FA) and run again:",
+            "",
+            "```sh",
+            trust_command(names),
+            "```",
+        ]
+    )
+
+
 def npm_status(name: str) -> str:
     """Whether a package is on npm: "published", "missing", or "staged" when only
     the placeholder of a staged first release exists, waiting for approval."""
@@ -153,6 +179,7 @@ def publish(root: Path, targets: list[Target], execute: bool) -> None:
         directories[package["name"]] = root / target[1]
     build_only = add_unselected_dependencies(root, catalog, packages, directories)
     statuses: dict[str, str] = {}
+    untrusted: list[str] = []
     if execute:
         # Decide every package before publishing any, so a missing token stops
         # the run before it has published only some of them.
@@ -167,6 +194,13 @@ def publish(root: Path, targets: list[Target], execute: bool) -> None:
                 f"{', '.join(first_releases)} not on npm yet. A first release is staged with the "
                 f"stage-only token in the {STAGE_TOKEN} secret, which is not set."
             )
+        untrusted = sorted(
+            name
+            for name, status in statuses.items()
+            if status == "published" and not has_trusted_publisher(name, packages[name]["version"])
+        )
+        if untrusted:
+            summarize(untrusted_warning(untrusted))
     published = []
     staged = []
     with tempfile.TemporaryDirectory(prefix="npm-bindings-") as name:
@@ -207,7 +241,15 @@ def publish(root: Path, targets: list[Target], execute: bool) -> None:
                 staged.append(f"{package_name}@{version}")
                 summarize(f"Staged {package_name}@{version} as its first release.")
             else:
-                run(["npm", "publish", "--access", "public", "--ignore-scripts"], destination)
+                try:
+                    run(["npm", "publish", "--access", "public", "--ignore-scripts"], destination)
+                except subprocess.CalledProcessError as error:
+                    if package_name in untrusted:
+                        raise ValueError(
+                            f"npm refused {package_name}: it has no trusted publisher for this workflow. "
+                            "The run summary has the npm trust command."
+                        ) from error
+                    raise
                 published.append(f"{package_name}@{version}")
                 summarize(f"Published {package_name}@{version}.")
     if execute:

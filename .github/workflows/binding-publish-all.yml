@@ -37,6 +37,10 @@ on:
         description: 'Maven: publish without pressing Publish in the Portal, and wait for each package before its dependents'
         type: boolean
         default: false
+      setup_done:
+        description: 'I did the steps in the Publishing setup card. A real run stops on that card until this is ticked'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -47,7 +51,7 @@ concurrency:
 
 jobs:
   preflight:
-    # Lists every selected package with its registry status, and stops a real run that npm cannot accept.
+    # Lists every selected package with its registry status, and stops a real run that needs registry setup first.
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -60,6 +64,7 @@ jobs:
       PYTHON: ${{ inputs.python }}
       TYPESCRIPT: ${{ inputs.typescript }}
       JAVA: ${{ inputs.java }}
+      SETUP_DONE: ${{ inputs.setup_done }}
 
     steps:
       - name: Check out repository
@@ -95,6 +100,9 @@ jobs:
           args=(--packages "$PACKAGES" --languages "$(IFS=,; echo "${languages[*]}")")
           if [[ "$EXECUTE" == true ]]; then
             args+=(--execute)
+          fi
+          if [[ "$SETUP_DONE" == true ]]; then
+            args+=(--setup-done)
           fi
           python tooling/extension-bindings/ci/publish_all.py preflight "${args[@]}"
 

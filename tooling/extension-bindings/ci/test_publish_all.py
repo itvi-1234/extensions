@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -145,6 +146,37 @@ class DispatchTests(unittest.TestCase):
         with self.assertRaisesRegex(TimeoutError, "did not start a run"):
             script.dispatch(FakeGitHub([], []), "binding-promote.yml", "main", {}, timeout=120,
                             now=lambda: next(clock), sleep=lambda _: None)
+
+
+class SetupCardTests(unittest.TestCase):
+    def finding(self, key: str, language: str, coordinate: str, status: str) -> script.Finding:
+        return script.Finding(script.Package(key, language, coordinate, "0.2.0"), status)
+
+    def test_the_card_lists_setup_for_versions_this_run_publishes(self) -> None:
+        npm = json.dumps({"versions": {"0.1.0": {"_npmUser": {"name": "someone"}}}, "dist-tags": {"latest": "0.1.0"}})
+        bodies = {"https://registry.npmjs.org/@example%2Fenv": npm.encode()}
+        findings = [
+            self.finding("env", "typescript", "@example/env", script.NEW_VERSION),
+            self.finding("env", "python", "example-env", script.FIRST_RELEASE),
+            self.finding("env", "go", "example.com/x/env", script.NEW_VERSION),
+            self.finding("common", "typescript", "@example/common", script.PUBLISHED),
+        ]
+        card = script.setup_card(findings, lambda url: bodies.get(url))
+        assert card is not None
+        self.assertTrue(card.startswith("### Publishing setup"))
+        self.assertIn("npm trust github @example/env", card)
+        self.assertIn("| PyPI Project Name | example-env (one publisher each) |", card)
+        self.assertNotIn("@example/common", card)
+
+    def test_a_real_run_stops_on_the_card_until_setup_is_done(self) -> None:
+        self.assertIn("setup_done", script.setup_stop("card", execute=True, setup_done=False))
+        self.assertIsNone(script.setup_stop("card", execute=True, setup_done=True))
+        self.assertIsNone(script.setup_stop("card", execute=False, setup_done=False))
+        self.assertIsNone(script.setup_stop(None, execute=True, setup_done=False))
+
+    def test_no_card_when_nothing_needs_setup(self) -> None:
+        findings = [self.finding("env", "typescript", "@example/env", script.FIRST_RELEASE)]
+        self.assertIsNone(script.setup_card(findings, lambda url: None))
 
 
 if __name__ == "__main__":
