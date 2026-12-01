@@ -1,0 +1,83 @@
+name: Publishing setup card
+
+# Works out the npm and PyPI setup a pull request's packages need before they
+# can be published: a pending PyPI publisher for a new project, the approval of
+# a staged npm release, or the npm trust command for a package that has no
+# trusted publisher. See tooling/extension-bindings/ci/publish_setup.py.
+#
+# This workflow only reads: it has no secrets and a read-only token, so it is
+# safe on pull requests from forks. It saves the card as an artifact, and
+# publish-setup-card-comment.yml posts it on the pull request.
+#
+# The paths are binding-generate.yml's push paths plus this file, and a test
+# checks that.
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/binding-generate.yml'
+      - '.github/actions/binding-tools/**'
+      - 'tooling/common/go_bindings.py'
+      - 'catalog/**'
+      - 'bindings/**/go/**'
+      - 'bindings/**/python/**'
+      - 'bindings/**/typescript/**'
+      - 'bindings/**/java/**'
+      - 'tooling/extension-bindings/packages.yaml'
+      - 'tooling/extension-bindings/toolchain.lock.yaml'
+      - 'tooling/extension-bindings/model/**'
+      - 'tooling/extension-bindings/normalizer/**'
+      - 'tooling/extension-bindings/emitters/go/**'
+      - 'tooling/extension-bindings/emitters/python/**'
+      - 'tooling/extension-bindings/emitters/typescript/**'
+      - 'tooling/extension-bindings/emitters/java/**'
+      - 'tooling/extension-bindings/orchestrator/**'
+      - 'tooling/extension-bindings/ci/**'
+      - '.github/workflows/publish-setup-card.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-setup-card-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  card:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          # The whole history, so the pull request can be compared with its base.
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12.10'
+
+      - name: Install the YAML parser
+        run: python -m pip install --disable-pip-version-check PyYAML==6.0.3
+
+      - name: Check the registries
+        shell: bash
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/card"
+          GITHUB_OUTPUT="$RUNNER_TEMP/card/outputs" python tooling/extension-bindings/ci/publish_setup.py \
+            --root . --base "$(git merge-base "$BASE" "$HEAD")" --head "$HEAD" --output "$RUNNER_TEMP/card/card.md"
+
+      - name: Save the card for the comment workflow
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: publish-setup-card
+          path: ${{ runner.temp }}/card/
+          retention-days: 1
+          if-no-files-found: error
