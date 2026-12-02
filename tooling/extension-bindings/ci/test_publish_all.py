@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
+import unittest.mock
 
 import yaml
 
@@ -178,6 +179,77 @@ class DispatchTests(unittest.TestCase):
         with self.assertRaisesRegex(TimeoutError, "did not start a run"):
             script.dispatch(FakeGitHub([], []), "binding-promote.yml", "main", {}, timeout=120,
                             now=lambda: next(clock), sleep=lambda _: None)
+
+
+    def bad_gateway(self) -> Exception:
+        return script.urllib.error.HTTPError("https://api.github.invalid", 502, "Bad Gateway", None, None)
+
+    def test_a_dispatch_that_github_failed_is_asked_again(self) -> None:
+        start = datetime(2026, 12, 2, 15, 0, tzinfo=timezone.utc)
+        clock = iter(start + timedelta(seconds=step) for step in range(100))
+        bot = {"login": "github-actions[bot]"}
+        mine = {"id": 7, "created_at": "2026-12-02T15:00:30Z", "triggering_actor": bot, "status": "completed",
+                "conclusion": "success", "html_url": "mine"}
+        posts = []
+
+        class Flaky(FakeGitHub):
+            def request(inner, method, path, body=None):
+                if method == "POST":
+                    posts.append(path)
+                    if len(posts) == 1:
+                        raise self.bad_gateway()
+                    inner.runs = [mine]
+                return super().request(method, path, body)
+
+        run = script.dispatch(Flaky([], []), "binding-promote.yml", "main", {}, timeout=3600,
+                              now=lambda: next(clock), sleep=lambda _: None)
+        self.assertEqual(run["id"], 7)
+        self.assertEqual(len(posts), 2)
+
+    def test_a_dispatch_that_started_despite_the_error_is_not_sent_twice(self) -> None:
+        start = datetime(2026, 12, 2, 15, 0, tzinfo=timezone.utc)
+        clock = iter(start + timedelta(seconds=step) for step in range(100))
+        mine = {"id": 8, "created_at": "2026-12-02T15:00:02Z", "triggering_actor": {"login": "github-actions[bot]"},
+                "status": "completed", "conclusion": "success", "html_url": "mine"}
+        posts = []
+
+        class StartedAnyway(FakeGitHub):
+            def request(inner, method, path, body=None):
+                if method == "POST":
+                    posts.append(path)
+                    inner.runs = [mine]  # GitHub started the run, then answered 502
+                    raise self.bad_gateway()
+                return super().request(method, path, body)
+
+        run = script.dispatch(StartedAnyway([], []), "binding-publish-pypi.yml", "main", {}, timeout=3600,
+                              now=lambda: next(clock), sleep=lambda _: None)
+        self.assertEqual(run["id"], 8)
+        self.assertEqual(len(posts), 1)
+
+    def test_reads_are_asked_again_and_dispatches_are_not(self) -> None:
+        answer = unittest.mock.MagicMock()
+        answer.__enter__.return_value.read.return_value = b'{"ok": true}'
+        github = script.GitHub("example/repo", "token")
+        with unittest.mock.patch.object(script.urllib.request, "urlopen",
+                                        side_effect=[self.bad_gateway(), answer]), \
+                unittest.mock.patch.object(script.time, "sleep"):
+            self.assertEqual(github.request("GET", "actions/runs/1"), {"ok": True})
+        with unittest.mock.patch.object(script.urllib.request, "urlopen", side_effect=[self.bad_gateway()]), \
+                self.assertRaises(script.urllib.error.HTTPError):
+            github.request("POST", "actions/workflows/x.yml/dispatches", {})
+
+    def test_other_dispatch_errors_stop_at_once(self) -> None:
+        refused = script.urllib.error.HTTPError("https://api.github.invalid", 422, "Unprocessable", None, None)
+
+        class Refusing(FakeGitHub):
+            def request(inner, method, path, body=None):
+                if method == "POST":
+                    raise refused
+                return super().request(method, path, body)
+
+        with self.assertRaises(script.urllib.error.HTTPError):
+            script.dispatch(Refusing([], []), "binding-promote.yml", "main", {}, timeout=60,
+                            now=lambda: datetime(2026, 12, 2, tzinfo=timezone.utc), sleep=lambda _: None)
 
 
 class SetupCardTests(unittest.TestCase):
