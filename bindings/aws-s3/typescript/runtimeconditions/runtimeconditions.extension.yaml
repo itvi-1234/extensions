@@ -1,32 +1,128 @@
 apiVersion: runtimeconditions.io/v1alpha1
 kind: RuntimeConditionsExtensionDefinition
 metadata:
-  id: https://runtimeconditions.io/extensions/aws/s3/0.2.0/runtimeconditions.extension.yaml
-  version: 0.2.0
-  semanticSha256: b203169d0cf23c10e0f026f7658bbe226476061871df96504973a605c323c5c8
+  id: https://runtimeconditions.io/extensions/aws/s3/0.3.0/runtimeconditions.extension.yaml
+  version: 0.3.0
+  description: |-
+    Use this extension when your workload uses Amazon S3, the file storage service from AWS.
+
+    S3 keeps files, called objects, in buckets. A bucket is like a folder in the cloud. Your workload can
+    upload objects, download them, list them and delete them. It can also change the settings of a bucket,
+    such as who can read it or how long objects are kept.
+
+    There are three interface types:
+
+    - bucket: your workload uses one bucket that already exists. This is the most common one.
+    - service: your workload creates buckets, or lists the buckets in its AWS account. It does not need a
+      bucket to exist first.
+    - object_lambda: your workload is an S3 Object Lambda function that sends a changed object back to the
+      app that asked for it.
+
+    List the operations that your workload calls, by their S3 API names, such as PutObject or GetObject.
+    The platform turns them into the right AWS permissions, and finds or creates the bucket.
+
+    This extension does not ask for a bucket name, an AWS account, a Region, credentials or environment
+    variables. The platform decides those. If your workload needs one fixed bucket, you can give its name in
+    bucketName.
+
+    A few operations work with two buckets, for example CopyObject, which copies from one bucket to another.
+    For those, write one Condition for each bucket, and set role to source on one and destination on the
+    other.
 spec:
   kinds:
   - name: aws.s3
+    description: |-
+      Your workload needs Amazon S3, and calls the S3 operations listed in the Condition.
+
+      Example: a service that saves uploaded photos in a bucket and shows them again later.
+
+      ```condition
+      kind: aws.s3
+      interface:
+        type: bucket
+        operations:
+          - name: PutObject
+          - name: GetObject
+      ```
   interfaceTypes:
   - name: bucket
     targetKind: aws.s3
+    description: |-
+      Your workload uses one S3 bucket that already exists. It reads or writes objects in it, or it
+      changes the bucket settings.
+
+      Example: a backup job that uploads files in parts and lists what is already there.
+
+      ```condition
+      kind: aws.s3
+      interface:
+        type: bucket
+        operations:
+          - name: CreateMultipartUpload
+          - name: UploadPart
+          - name: CompleteMultipartUpload
+          - name: ListObjectsV2
+      ```
+
+      Example: a job that copies objects from one bucket to another. It uses two Conditions, one for each
+      bucket.
+
+      ```condition
+      kind: aws.s3
+      interface:
+        type: bucket
+        operations:
+          - name: CopyObject
+            role: source
+      ```
   - name: service
     targetKind: aws.s3
+    description: |-
+      Your workload creates buckets, or lists the buckets in its AWS account. It does not need a bucket
+      to exist first.
+
+      Example: a tool that makes one new bucket for each customer.
+
+      ```condition
+      kind: aws.s3
+      interface:
+        type: service
+        operations:
+          - name: CreateBucket
+      ```
   - name: object_lambda
     targetKind: aws.s3
+    description: |-
+      Your workload is an S3 Object Lambda function. S3 calls it when an app asks for an object, and the
+      function sends back a changed copy, for example a smaller image or a file with private data hidden.
+
+      ```condition
+      kind: aws.s3
+      interface:
+        type: object_lambda
+        operations:
+          - name: WriteGetObjectResponse
+      ```
   interfaceFields:
   - name: bucketName
     targetKind: aws.s3
     targetType: bucket
+    description: The name of the bucket, if your workload needs one fixed bucket. Leave it out to let the platform
+      choose or create the bucket.
   - name: operations
     targetKind: aws.s3
     targetType: bucket
+    description: The S3 operations that your workload calls on this bucket. List each one once. The platform works
+      out the AWS permissions that they need.
   - name: operations
     targetKind: aws.s3
     targetType: service
+    description: The operations that your workload uses to create or list buckets. The platform works out the AWS
+      permissions that they need.
   - name: operations
     targetKind: aws.s3
     targetType: object_lambda
+    description: The operations that your S3 Object Lambda function calls. Today this is only WriteGetObjectResponse.
   fieldValues:
   - field: interface.operations[].name
     targetKind: aws.s3
@@ -64,6 +160,7 @@ spec:
     - GetBucketAcl
     - GetBucketAnalyticsConfiguration
     - GetBucketCors
+    - GetBucketDefaultStorageClass
     - GetBucketEncryption
     - GetBucketIntelligentTieringConfiguration
     - GetBucketInventoryConfiguration
@@ -91,6 +188,7 @@ spec:
     - GetObjectRetention
     - GetObjectTagging
     - GetObjectTorrent
+    - GetPart
     - GetPublicAccessBlock
     - HeadBucket
     - HeadObject
@@ -109,6 +207,7 @@ spec:
     - PutBucketAcl
     - PutBucketAnalyticsConfiguration
     - PutBucketCors
+    - PutBucketDefaultStorageClass
     - PutBucketEncryption
     - PutBucketIntelligentTieringConfiguration
     - PutBucketInventoryConfiguration
@@ -140,12 +239,157 @@ spec:
     - UpdateObjectEncryption
     - UploadPart
     - UploadPartCopy
+    valueDescriptions:
+      AbortMultipartUpload: Stop an upload that was being sent in parts, and delete the parts that were already
+        uploaded.
+      CompleteMultipartUpload: Finish an upload that was sent in parts, so that S3 joins the parts into one object.
+      CopyObject: Copy an object. Use role source on the bucket that you copy from, and role destination on the
+        bucket that you copy to.
+      CreateBucketMetadataConfiguration: Turn on S3 Metadata for the bucket. S3 then keeps tables that describe
+        the objects in the bucket.
+      CreateBucketMetadataTableConfiguration: Turn on the first version of S3 Metadata (one journal table) for the
+        bucket. AWS now suggests CreateBucketMetadataConfiguration instead.
+      CreateMultipartUpload: Start an upload that sends a big object in several parts.
+      CreateSession: Get short-lived credentials for fast access to a directory bucket (S3 Express One Zone).
+      DeleteBucket: Delete the bucket. The bucket must be empty first.
+      DeleteBucketAnalyticsConfiguration: Delete one storage class analysis setting from the bucket.
+      DeleteBucketCors: Delete the CORS rules of the bucket. CORS rules say which websites can call the bucket from
+        a web browser.
+      DeleteBucketEncryption: Remove the default encryption setting of the bucket, so that S3 goes back to its standard
+        encryption.
+      DeleteBucketIntelligentTieringConfiguration: Delete one S3 Intelligent-Tiering setting from the bucket.
+      DeleteBucketInventoryConfiguration: Delete one inventory report setting from the bucket.
+      DeleteBucketLifecycle: Delete all lifecycle rules of the bucket. Lifecycle rules move or delete objects after
+        some time.
+      DeleteBucketMetadataConfiguration: Turn off S3 Metadata for the bucket.
+      DeleteBucketMetadataTableConfiguration: Turn off the first version of S3 Metadata (the journal table) for
+        the bucket.
+      DeleteBucketMetricsConfiguration: Delete one request metrics setting from the bucket.
+      DeleteBucketOwnershipControls: Delete the object ownership setting of the bucket.
+      DeleteBucketPolicy: Delete the bucket policy, which is the list of access rules attached to the bucket.
+      DeleteBucketReplication: Delete the replication rules of the bucket. Replication rules copy new objects to
+        another bucket.
+      DeleteBucketTagging: Delete all tags from the bucket.
+      DeleteBucketWebsite: Turn off static website hosting for the bucket.
+      DeleteObject: Delete one object.
+      DeleteObjectAnnotation: Delete an annotation from an object. An annotation is a named piece of extra data
+        attached to an object.
+      DeleteObjectTagging: Delete all tags from an object.
+      DeleteObjects: Delete many objects in one call.
+      DeletePublicAccessBlock: Remove the Block Public Access setting of the bucket.
+      GetBucketAbac: Read whether the bucket uses its tags for access control (attribute-based access control, or
+        ABAC).
+      GetBucketAccelerateConfiguration: Read whether Transfer Acceleration is on for the bucket.
+      GetBucketAcl: Read the access control list (ACL) of the bucket.
+      GetBucketAnalyticsConfiguration: Read one storage class analysis setting of the bucket.
+      GetBucketCors: Read the CORS rules of the bucket.
+      GetBucketDefaultStorageClass: Read the default storage class of the bucket. New objects get this storage class
+        when the upload does not choose one.
+      GetBucketEncryption: Read the default encryption setting of the bucket.
+      GetBucketIntelligentTieringConfiguration: Read one S3 Intelligent-Tiering setting of the bucket.
+      GetBucketInventoryConfiguration: Read one inventory report setting of the bucket.
+      GetBucketLifecycleConfiguration: Read the lifecycle rules of the bucket.
+      GetBucketLocation: Read which AWS Region the bucket is in.
+      GetBucketLogging: Read where the access logs of the bucket are written.
+      GetBucketMetadataConfiguration: Read the S3 Metadata setting of the bucket.
+      GetBucketMetadataTableConfiguration: Read the setting of the first version of S3 Metadata (the journal table)
+        for the bucket.
+      GetBucketMetricsConfiguration: Read one request metrics setting of the bucket.
+      GetBucketNotificationConfiguration: Read which bucket events S3 reports, and where it sends them.
+      GetBucketOwnershipControls: Read the object ownership setting of the bucket.
+      GetBucketPolicy: Read the bucket policy.
+      GetBucketPolicyStatus: Check whether the bucket policy makes the bucket public.
+      GetBucketReplication: Read the replication rules of the bucket.
+      GetBucketRequestPayment: 'Read who pays for requests and downloads: the bucket owner, or the person who makes
+        the request.'
+      GetBucketTagging: Read the tags of the bucket.
+      GetBucketVersioning: Read whether versioning is on for the bucket.
+      GetBucketWebsite: Read the static website settings of the bucket.
+      GetObject: Download an object, or a part of it.
+      GetObjectAcl: Read the access control list (ACL) of an object.
+      GetObjectAnnotation: Read one annotation of an object.
+      GetObjectAttributes: Read facts about an object, such as its size, checksum and parts, without downloading
+        it.
+      GetObjectLegalHold: Read whether an object has a legal hold. A legal hold stops anyone from deleting the object.
+      GetObjectLockConfiguration: Read the Object Lock setting of the bucket. Object Lock can stop objects from
+        being deleted for some time.
+      GetObjectRetention: Read until when an object is locked against deletion.
+      GetObjectTagging: Read the tags of an object.
+      GetObjectTorrent: Download an object as a BitTorrent file.
+      GetPart: Download one part of an upload that was sent in parts. The upload can be finished or still going
+        on.
+      GetPublicAccessBlock: Read the Block Public Access setting of the bucket.
+      HeadBucket: Check that the bucket exists, and that the workload is allowed to use it.
+      HeadObject: Read the metadata of an object, such as its size and type, without downloading it.
+      ListBucketAnalyticsConfigurations: List the storage class analysis settings of the bucket.
+      ListBucketIntelligentTieringConfigurations: List the S3 Intelligent-Tiering settings of the bucket.
+      ListBucketInventoryConfigurations: List the inventory report settings of the bucket.
+      ListBucketMetricsConfigurations: List the request metrics settings of the bucket.
+      ListMultipartUploads: List the uploads in parts that were started, but not finished or stopped yet.
+      ListObjectAnnotations: List the annotations of an object.
+      ListObjectVersions: List every version of the objects in the bucket.
+      ListObjects: List the objects in the bucket. This is the older version of ListObjectsV2.
+      ListObjectsV2: List the objects in the bucket.
+      ListParts: List the parts that were already uploaded for an upload in parts.
+      PutBucketAbac: Turn on or off the use of bucket tags for access control (attribute-based access control, or
+        ABAC).
+      PutBucketAccelerateConfiguration: Turn Transfer Acceleration on or off for the bucket.
+      PutBucketAcl: Set the access control list (ACL) of the bucket.
+      PutBucketAnalyticsConfiguration: Add or change a storage class analysis setting. Use role source on this bucket,
+        and role destination on the bucket that gets the exported results.
+      PutBucketCors: Set the CORS rules of the bucket.
+      PutBucketDefaultStorageClass: Set the default storage class of the bucket. New objects get this storage class
+        when the upload does not choose one.
+      PutBucketEncryption: Set the default encryption of the bucket.
+      PutBucketIntelligentTieringConfiguration: Add or change an S3 Intelligent-Tiering setting of the bucket.
+      PutBucketInventoryConfiguration: Add or change an inventory report setting. Use role source on this bucket,
+        and role destination on the bucket that gets the reports.
+      PutBucketLifecycleConfiguration: Set the lifecycle rules of the bucket.
+      PutBucketLogging: Turn access logs on or off. Use role source on this bucket, and role destination on the
+        bucket that gets the logs.
+      PutBucketMetricsConfiguration: Add or change a request metrics setting of the bucket.
+      PutBucketNotificationConfiguration: Set which bucket events S3 reports, and where it sends them.
+      PutBucketOwnershipControls: Set the object ownership setting of the bucket.
+      PutBucketPolicy: Set the bucket policy.
+      PutBucketReplication: Set the replication rules. Use role source on this bucket, and role destination on the
+        bucket that gets the copies.
+      PutBucketRequestPayment: Set who pays for requests and downloads.
+      PutBucketTagging: Set the tags of the bucket.
+      PutBucketVersioning: Turn versioning on, or pause it, for the bucket.
+      PutBucketWebsite: Set up static website hosting for the bucket.
+      PutObject: Upload an object.
+      PutObjectAcl: Set the access control list (ACL) of an object.
+      PutObjectAnnotation: Add an annotation to an object, or change one.
+      PutObjectLegalHold: Put a legal hold on an object, or take it off.
+      PutObjectLockConfiguration: Set the Object Lock setting of the bucket.
+      PutObjectRetention: Set until when an object is locked against deletion.
+      PutObjectTagging: Set the tags of an object.
+      PutPublicAccessBlock: Set the Block Public Access setting of the bucket.
+      RenameObject: Give an object a new name. This works only in a directory bucket (S3 Express One Zone).
+      RestoreObject: Bring back an archived object, for example from S3 Glacier, so that it can be read again. Use
+        role source on the bucket of the archived object. If the restore writes results to another bucket, use role
+        destination on that bucket.
+      SelectObjectContent: Read only some of the data in an object, with a simple SQL query.
+      UpdateBucketMetadataAnnotationTableConfiguration: Turn the S3 Metadata annotation table on or off for the
+        bucket, or change its settings.
+      UpdateBucketMetadataInventoryTableConfiguration: Turn the S3 Metadata inventory table on or off for the bucket,
+        or change its settings.
+      UpdateBucketMetadataJournalTableConfiguration: Change the settings of the S3 Metadata journal table of the
+        bucket.
+      UpdateObjectEncryption: Change how an existing object is encrypted, without uploading it again.
+      UploadPart: Upload one part of an upload in parts.
+      UploadPartCopy: Copy data from an existing object as one part of an upload in parts. Use role source on the
+        bucket that you copy from, and role destination on the bucket that you upload to.
   - field: interface.operations[].role
     targetKind: aws.s3
     targetType: bucket
     values:
     - destination
     - source
+    valueDescriptions:
+      destination: This bucket is where the data goes, for example the bucket that you copy to or that gets the
+        logs.
+      source: This bucket is where the data comes from, for example the bucket that you copy from.
   - field: interface.operations[].name
     targetKind: aws.s3
     targetType: service
@@ -153,16 +397,23 @@ spec:
     - CreateBucket
     - ListBuckets
     - ListDirectoryBuckets
+    valueDescriptions:
+      CreateBucket: Create a new bucket.
+      ListBuckets: List the buckets in the AWS account.
+      ListDirectoryBuckets: List the directory buckets (S3 Express One Zone) in the AWS account.
   - field: interface.operations[].name
     targetKind: aws.s3
     targetType: object_lambda
     values:
     - WriteGetObjectResponse
+    valueDescriptions:
+      WriteGetObjectResponse: Send the changed object back to the app that asked for it, from inside an S3 Object
+        Lambda function.
   schemas:
   - id: aws-s3-bucket-interface
     appliesToKind: aws.s3
     appliesToInterfaceType: bucket
-    description: Validates a Amazon S3 bucket requirement and its canonical API operations.
+    description: Checks a bucket Condition. Fields from other extensions are allowed.
     schema:
       $schema: https://json-schema.org/draft/2020-12/schema
       type: object
@@ -172,6 +423,7 @@ spec:
       properties:
         kind:
           const: aws.s3
+          description: Always aws.s3 for this extension.
         interface:
           type: object
           required:
@@ -180,9 +432,12 @@ spec:
           properties:
             type:
               const: bucket
+              description: Always bucket for this interface type.
             bucketName:
               type: string
               minLength: 1
+              description: The name of the bucket, if your workload needs one fixed bucket. Leave it out to let
+                the platform choose or create the bucket.
             operations:
               type: array
               minItems: 1
@@ -195,6 +450,8 @@ spec:
                   properties:
                     name:
                       const: AbortMultipartUpload
+                      description: Stop an upload that was being sent in parts, and delete the parts that were already
+                        uploaded.
                   additionalProperties: false
                 - type: object
                   required:
@@ -202,6 +459,8 @@ spec:
                   properties:
                     name:
                       const: CompleteMultipartUpload
+                      description: Finish an upload that was sent in parts, so that S3 joins the parts into one
+                        object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -210,10 +469,14 @@ spec:
                   properties:
                     name:
                       const: CopyObject
+                      description: Copy an object. Use role source on the bucket that you copy from, and role destination
+                        on the bucket that you copy to.
                     role:
                       enum:
                       - destination
                       - source
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -221,6 +484,8 @@ spec:
                   properties:
                     name:
                       const: CreateBucketMetadataConfiguration
+                      description: Turn on S3 Metadata for the bucket. S3 then keeps tables that describe the objects
+                        in the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -228,6 +493,8 @@ spec:
                   properties:
                     name:
                       const: CreateBucketMetadataTableConfiguration
+                      description: Turn on the first version of S3 Metadata (one journal table) for the bucket.
+                        AWS now suggests CreateBucketMetadataConfiguration instead.
                   additionalProperties: false
                 - type: object
                   required:
@@ -235,6 +502,7 @@ spec:
                   properties:
                     name:
                       const: CreateMultipartUpload
+                      description: Start an upload that sends a big object in several parts.
                   additionalProperties: false
                 - type: object
                   required:
@@ -242,6 +510,8 @@ spec:
                   properties:
                     name:
                       const: CreateSession
+                      description: Get short-lived credentials for fast access to a directory bucket (S3 Express
+                        One Zone).
                   additionalProperties: false
                 - type: object
                   required:
@@ -249,6 +519,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucket
+                      description: Delete the bucket. The bucket must be empty first.
                   additionalProperties: false
                 - type: object
                   required:
@@ -256,6 +527,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketAnalyticsConfiguration
+                      description: Delete one storage class analysis setting from the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -263,6 +535,8 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketCors
+                      description: Delete the CORS rules of the bucket. CORS rules say which websites can call the
+                        bucket from a web browser.
                   additionalProperties: false
                 - type: object
                   required:
@@ -270,6 +544,8 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketEncryption
+                      description: Remove the default encryption setting of the bucket, so that S3 goes back to
+                        its standard encryption.
                   additionalProperties: false
                 - type: object
                   required:
@@ -277,6 +553,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketIntelligentTieringConfiguration
+                      description: Delete one S3 Intelligent-Tiering setting from the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -284,6 +561,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketInventoryConfiguration
+                      description: Delete one inventory report setting from the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -291,6 +569,8 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketLifecycle
+                      description: Delete all lifecycle rules of the bucket. Lifecycle rules move or delete objects
+                        after some time.
                   additionalProperties: false
                 - type: object
                   required:
@@ -298,6 +578,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketMetadataConfiguration
+                      description: Turn off S3 Metadata for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -305,6 +586,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketMetadataTableConfiguration
+                      description: Turn off the first version of S3 Metadata (the journal table) for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -312,6 +594,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketMetricsConfiguration
+                      description: Delete one request metrics setting from the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -319,6 +602,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketOwnershipControls
+                      description: Delete the object ownership setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -326,6 +610,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketPolicy
+                      description: Delete the bucket policy, which is the list of access rules attached to the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -333,6 +618,8 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketReplication
+                      description: Delete the replication rules of the bucket. Replication rules copy new objects
+                        to another bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -340,6 +627,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketTagging
+                      description: Delete all tags from the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -347,6 +635,7 @@ spec:
                   properties:
                     name:
                       const: DeleteBucketWebsite
+                      description: Turn off static website hosting for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -354,6 +643,7 @@ spec:
                   properties:
                     name:
                       const: DeleteObject
+                      description: Delete one object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -361,6 +651,8 @@ spec:
                   properties:
                     name:
                       const: DeleteObjectAnnotation
+                      description: Delete an annotation from an object. An annotation is a named piece of extra
+                        data attached to an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -368,6 +660,7 @@ spec:
                   properties:
                     name:
                       const: DeleteObjectTagging
+                      description: Delete all tags from an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -375,6 +668,7 @@ spec:
                   properties:
                     name:
                       const: DeleteObjects
+                      description: Delete many objects in one call.
                   additionalProperties: false
                 - type: object
                   required:
@@ -382,6 +676,7 @@ spec:
                   properties:
                     name:
                       const: DeletePublicAccessBlock
+                      description: Remove the Block Public Access setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -389,6 +684,8 @@ spec:
                   properties:
                     name:
                       const: GetBucketAbac
+                      description: Read whether the bucket uses its tags for access control (attribute-based access
+                        control, or ABAC).
                   additionalProperties: false
                 - type: object
                   required:
@@ -396,6 +693,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketAccelerateConfiguration
+                      description: Read whether Transfer Acceleration is on for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -403,6 +701,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketAcl
+                      description: Read the access control list (ACL) of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -410,6 +709,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketAnalyticsConfiguration
+                      description: Read one storage class analysis setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -417,13 +717,24 @@ spec:
                   properties:
                     name:
                       const: GetBucketCors
+                      description: Read the CORS rules of the bucket.
                   additionalProperties: false
+                - type: object
+                  required:
+                  - name
+                  additionalProperties: false
+                  properties:
+                    name:
+                      const: GetBucketDefaultStorageClass
+                      description: Read the default storage class of the bucket. New objects get this storage class
+                        when the upload does not choose one.
                 - type: object
                   required:
                   - name
                   properties:
                     name:
                       const: GetBucketEncryption
+                      description: Read the default encryption setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -431,6 +742,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketIntelligentTieringConfiguration
+                      description: Read one S3 Intelligent-Tiering setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -438,6 +750,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketInventoryConfiguration
+                      description: Read one inventory report setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -445,6 +758,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketLifecycleConfiguration
+                      description: Read the lifecycle rules of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -452,6 +766,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketLocation
+                      description: Read which AWS Region the bucket is in.
                   additionalProperties: false
                 - type: object
                   required:
@@ -459,6 +774,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketLogging
+                      description: Read where the access logs of the bucket are written.
                   additionalProperties: false
                 - type: object
                   required:
@@ -466,6 +782,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketMetadataConfiguration
+                      description: Read the S3 Metadata setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -473,6 +790,8 @@ spec:
                   properties:
                     name:
                       const: GetBucketMetadataTableConfiguration
+                      description: Read the setting of the first version of S3 Metadata (the journal table) for
+                        the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -480,6 +799,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketMetricsConfiguration
+                      description: Read one request metrics setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -487,6 +807,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketNotificationConfiguration
+                      description: Read which bucket events S3 reports, and where it sends them.
                   additionalProperties: false
                 - type: object
                   required:
@@ -494,6 +815,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketOwnershipControls
+                      description: Read the object ownership setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -501,6 +823,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketPolicy
+                      description: Read the bucket policy.
                   additionalProperties: false
                 - type: object
                   required:
@@ -508,6 +831,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketPolicyStatus
+                      description: Check whether the bucket policy makes the bucket public.
                   additionalProperties: false
                 - type: object
                   required:
@@ -515,6 +839,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketReplication
+                      description: Read the replication rules of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -522,6 +847,8 @@ spec:
                   properties:
                     name:
                       const: GetBucketRequestPayment
+                      description: 'Read who pays for requests and downloads: the bucket owner, or the person who
+                        makes the request.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -529,6 +856,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketTagging
+                      description: Read the tags of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -536,6 +864,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketVersioning
+                      description: Read whether versioning is on for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -543,6 +872,7 @@ spec:
                   properties:
                     name:
                       const: GetBucketWebsite
+                      description: Read the static website settings of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -550,6 +880,7 @@ spec:
                   properties:
                     name:
                       const: GetObject
+                      description: Download an object, or a part of it.
                   additionalProperties: false
                 - type: object
                   required:
@@ -557,6 +888,7 @@ spec:
                   properties:
                     name:
                       const: GetObjectAcl
+                      description: Read the access control list (ACL) of an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -564,6 +896,7 @@ spec:
                   properties:
                     name:
                       const: GetObjectAnnotation
+                      description: Read one annotation of an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -571,6 +904,8 @@ spec:
                   properties:
                     name:
                       const: GetObjectAttributes
+                      description: Read facts about an object, such as its size, checksum and parts, without downloading
+                        it.
                   additionalProperties: false
                 - type: object
                   required:
@@ -578,6 +913,8 @@ spec:
                   properties:
                     name:
                       const: GetObjectLegalHold
+                      description: Read whether an object has a legal hold. A legal hold stops anyone from deleting
+                        the object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -585,6 +922,8 @@ spec:
                   properties:
                     name:
                       const: GetObjectLockConfiguration
+                      description: Read the Object Lock setting of the bucket. Object Lock can stop objects from
+                        being deleted for some time.
                   additionalProperties: false
                 - type: object
                   required:
@@ -592,6 +931,7 @@ spec:
                   properties:
                     name:
                       const: GetObjectRetention
+                      description: Read until when an object is locked against deletion.
                   additionalProperties: false
                 - type: object
                   required:
@@ -599,6 +939,7 @@ spec:
                   properties:
                     name:
                       const: GetObjectTagging
+                      description: Read the tags of an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -606,13 +947,24 @@ spec:
                   properties:
                     name:
                       const: GetObjectTorrent
+                      description: Download an object as a BitTorrent file.
                   additionalProperties: false
+                - type: object
+                  required:
+                  - name
+                  additionalProperties: false
+                  properties:
+                    name:
+                      const: GetPart
+                      description: Download one part of an upload that was sent in parts. The upload can be finished
+                        or still going on.
                 - type: object
                   required:
                   - name
                   properties:
                     name:
                       const: GetPublicAccessBlock
+                      description: Read the Block Public Access setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -620,6 +972,7 @@ spec:
                   properties:
                     name:
                       const: HeadBucket
+                      description: Check that the bucket exists, and that the workload is allowed to use it.
                   additionalProperties: false
                 - type: object
                   required:
@@ -627,6 +980,8 @@ spec:
                   properties:
                     name:
                       const: HeadObject
+                      description: Read the metadata of an object, such as its size and type, without downloading
+                        it.
                   additionalProperties: false
                 - type: object
                   required:
@@ -634,6 +989,7 @@ spec:
                   properties:
                     name:
                       const: ListBucketAnalyticsConfigurations
+                      description: List the storage class analysis settings of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -641,6 +997,7 @@ spec:
                   properties:
                     name:
                       const: ListBucketIntelligentTieringConfigurations
+                      description: List the S3 Intelligent-Tiering settings of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -648,6 +1005,7 @@ spec:
                   properties:
                     name:
                       const: ListBucketInventoryConfigurations
+                      description: List the inventory report settings of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -655,6 +1013,7 @@ spec:
                   properties:
                     name:
                       const: ListBucketMetricsConfigurations
+                      description: List the request metrics settings of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -662,6 +1021,7 @@ spec:
                   properties:
                     name:
                       const: ListMultipartUploads
+                      description: List the uploads in parts that were started, but not finished or stopped yet.
                   additionalProperties: false
                 - type: object
                   required:
@@ -669,6 +1029,7 @@ spec:
                   properties:
                     name:
                       const: ListObjectAnnotations
+                      description: List the annotations of an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -676,6 +1037,7 @@ spec:
                   properties:
                     name:
                       const: ListObjectVersions
+                      description: List every version of the objects in the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -683,6 +1045,7 @@ spec:
                   properties:
                     name:
                       const: ListObjects
+                      description: List the objects in the bucket. This is the older version of ListObjectsV2.
                   additionalProperties: false
                 - type: object
                   required:
@@ -690,6 +1053,7 @@ spec:
                   properties:
                     name:
                       const: ListObjectsV2
+                      description: List the objects in the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -697,6 +1061,7 @@ spec:
                   properties:
                     name:
                       const: ListParts
+                      description: List the parts that were already uploaded for an upload in parts.
                   additionalProperties: false
                 - type: object
                   required:
@@ -704,6 +1069,8 @@ spec:
                   properties:
                     name:
                       const: PutBucketAbac
+                      description: Turn on or off the use of bucket tags for access control (attribute-based access
+                        control, or ABAC).
                   additionalProperties: false
                 - type: object
                   required:
@@ -711,6 +1078,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketAccelerateConfiguration
+                      description: Turn Transfer Acceleration on or off for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -718,6 +1086,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketAcl
+                      description: Set the access control list (ACL) of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -725,9 +1094,13 @@ spec:
                   properties:
                     name:
                       const: PutBucketAnalyticsConfiguration
+                      description: Add or change a storage class analysis setting. Use role source on this bucket,
+                        and role destination on the bucket that gets the exported results.
                     role:
                       enum:
                       - destination
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -735,13 +1108,24 @@ spec:
                   properties:
                     name:
                       const: PutBucketCors
+                      description: Set the CORS rules of the bucket.
                   additionalProperties: false
+                - type: object
+                  required:
+                  - name
+                  additionalProperties: false
+                  properties:
+                    name:
+                      const: PutBucketDefaultStorageClass
+                      description: Set the default storage class of the bucket. New objects get this storage class
+                        when the upload does not choose one.
                 - type: object
                   required:
                   - name
                   properties:
                     name:
                       const: PutBucketEncryption
+                      description: Set the default encryption of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -749,6 +1133,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketIntelligentTieringConfiguration
+                      description: Add or change an S3 Intelligent-Tiering setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -756,9 +1141,13 @@ spec:
                   properties:
                     name:
                       const: PutBucketInventoryConfiguration
+                      description: Add or change an inventory report setting. Use role source on this bucket, and
+                        role destination on the bucket that gets the reports.
                     role:
                       enum:
                       - destination
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -766,6 +1155,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketLifecycleConfiguration
+                      description: Set the lifecycle rules of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -773,9 +1163,13 @@ spec:
                   properties:
                     name:
                       const: PutBucketLogging
+                      description: Turn access logs on or off. Use role source on this bucket, and role destination
+                        on the bucket that gets the logs.
                     role:
                       enum:
                       - destination
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -783,6 +1177,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketMetricsConfiguration
+                      description: Add or change a request metrics setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -790,6 +1185,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketNotificationConfiguration
+                      description: Set which bucket events S3 reports, and where it sends them.
                   additionalProperties: false
                 - type: object
                   required:
@@ -797,6 +1193,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketOwnershipControls
+                      description: Set the object ownership setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -804,6 +1201,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketPolicy
+                      description: Set the bucket policy.
                   additionalProperties: false
                 - type: object
                   required:
@@ -811,9 +1209,13 @@ spec:
                   properties:
                     name:
                       const: PutBucketReplication
+                      description: Set the replication rules. Use role source on this bucket, and role destination
+                        on the bucket that gets the copies.
                     role:
                       enum:
                       - destination
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -821,6 +1223,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketRequestPayment
+                      description: Set who pays for requests and downloads.
                   additionalProperties: false
                 - type: object
                   required:
@@ -828,6 +1231,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketTagging
+                      description: Set the tags of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -835,6 +1239,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketVersioning
+                      description: Turn versioning on, or pause it, for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -842,6 +1247,7 @@ spec:
                   properties:
                     name:
                       const: PutBucketWebsite
+                      description: Set up static website hosting for the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -849,6 +1255,7 @@ spec:
                   properties:
                     name:
                       const: PutObject
+                      description: Upload an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -856,6 +1263,7 @@ spec:
                   properties:
                     name:
                       const: PutObjectAcl
+                      description: Set the access control list (ACL) of an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -863,6 +1271,7 @@ spec:
                   properties:
                     name:
                       const: PutObjectAnnotation
+                      description: Add an annotation to an object, or change one.
                   additionalProperties: false
                 - type: object
                   required:
@@ -870,6 +1279,7 @@ spec:
                   properties:
                     name:
                       const: PutObjectLegalHold
+                      description: Put a legal hold on an object, or take it off.
                   additionalProperties: false
                 - type: object
                   required:
@@ -877,6 +1287,7 @@ spec:
                   properties:
                     name:
                       const: PutObjectLockConfiguration
+                      description: Set the Object Lock setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -884,6 +1295,7 @@ spec:
                   properties:
                     name:
                       const: PutObjectRetention
+                      description: Set until when an object is locked against deletion.
                   additionalProperties: false
                 - type: object
                   required:
@@ -891,6 +1303,7 @@ spec:
                   properties:
                     name:
                       const: PutObjectTagging
+                      description: Set the tags of an object.
                   additionalProperties: false
                 - type: object
                   required:
@@ -898,6 +1311,7 @@ spec:
                   properties:
                     name:
                       const: PutPublicAccessBlock
+                      description: Set the Block Public Access setting of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -905,6 +1319,8 @@ spec:
                   properties:
                     name:
                       const: RenameObject
+                      description: Give an object a new name. This works only in a directory bucket (S3 Express
+                        One Zone).
                   additionalProperties: false
                 - type: object
                   required:
@@ -912,9 +1328,14 @@ spec:
                   properties:
                     name:
                       const: RestoreObject
+                      description: Bring back an archived object, for example from S3 Glacier, so that it can be
+                        read again. Use role source on the bucket of the archived object. If the restore writes
+                        results to another bucket, use role destination on that bucket.
                     role:
                       enum:
                       - destination
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
                 - type: object
                   required:
@@ -922,6 +1343,7 @@ spec:
                   properties:
                     name:
                       const: SelectObjectContent
+                      description: Read only some of the data in an object, with a simple SQL query.
                   additionalProperties: false
                 - type: object
                   required:
@@ -929,6 +1351,8 @@ spec:
                   properties:
                     name:
                       const: UpdateBucketMetadataAnnotationTableConfiguration
+                      description: Turn the S3 Metadata annotation table on or off for the bucket, or change its
+                        settings.
                   additionalProperties: false
                 - type: object
                   required:
@@ -936,6 +1360,8 @@ spec:
                   properties:
                     name:
                       const: UpdateBucketMetadataInventoryTableConfiguration
+                      description: Turn the S3 Metadata inventory table on or off for the bucket, or change its
+                        settings.
                   additionalProperties: false
                 - type: object
                   required:
@@ -943,6 +1369,7 @@ spec:
                   properties:
                     name:
                       const: UpdateBucketMetadataJournalTableConfiguration
+                      description: Change the settings of the S3 Metadata journal table of the bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -950,6 +1377,7 @@ spec:
                   properties:
                     name:
                       const: UpdateObjectEncryption
+                      description: Change how an existing object is encrypted, without uploading it again.
                   additionalProperties: false
                 - type: object
                   required:
@@ -957,6 +1385,7 @@ spec:
                   properties:
                     name:
                       const: UploadPart
+                      description: Upload one part of an upload in parts.
                   additionalProperties: false
                 - type: object
                   required:
@@ -965,17 +1394,27 @@ spec:
                   properties:
                     name:
                       const: UploadPartCopy
+                      description: Copy data from an existing object as one part of an upload in parts. Use role
+                        source on the bucket that you copy from, and role destination on the bucket that you upload
+                        to.
                     role:
                       enum:
                       - destination
                       - source
+                      description: 'Which bucket this Condition is in this operation: source, where the data comes
+                        from, or destination, where it goes.'
                   additionalProperties: false
+              description: The S3 operations that your workload calls on this bucket. List each one once. The platform
+                works out the AWS permissions that they need.
           additionalProperties: true
+          description: What your workload needs from S3, and which S3 operations it calls.
       additionalProperties: true
+      description: 'A bucket Condition for Amazon S3: one bucket that already exists, and the operations that your
+        workload calls on it.'
   - id: aws-s3-service-interface
     appliesToKind: aws.s3
     appliesToInterfaceType: service
-    description: Validates a Amazon S3 service requirement and its canonical API operations.
+    description: Checks a service Condition. Fields from other extensions are allowed.
     schema:
       $schema: https://json-schema.org/draft/2020-12/schema
       type: object
@@ -985,6 +1424,7 @@ spec:
       properties:
         kind:
           const: aws.s3
+          description: Always aws.s3 for this extension.
         interface:
           type: object
           required:
@@ -993,6 +1433,7 @@ spec:
           properties:
             type:
               const: service
+              description: Always service for this interface type.
             operations:
               type: array
               minItems: 1
@@ -1005,6 +1446,7 @@ spec:
                   properties:
                     name:
                       const: CreateBucket
+                      description: Create a new bucket.
                   additionalProperties: false
                 - type: object
                   required:
@@ -1012,6 +1454,7 @@ spec:
                   properties:
                     name:
                       const: ListBuckets
+                      description: List the buckets in the AWS account.
                   additionalProperties: false
                 - type: object
                   required:
@@ -1019,13 +1462,19 @@ spec:
                   properties:
                     name:
                       const: ListDirectoryBuckets
+                      description: List the directory buckets (S3 Express One Zone) in the AWS account.
                   additionalProperties: false
+              description: The operations that your workload uses to create or list buckets. The platform works
+                out the AWS permissions that they need.
           additionalProperties: true
+          description: What your workload needs from S3, and which S3 operations it calls.
       additionalProperties: true
+      description: 'A service Condition for Amazon S3: operations that create or list buckets, and need no bucket
+        first.'
   - id: aws-s3-object-lambda-interface
     appliesToKind: aws.s3
     appliesToInterfaceType: object_lambda
-    description: Validates a Amazon S3 object lambda requirement and its canonical API operations.
+    description: Checks an object_lambda Condition. Fields from other extensions are allowed.
     schema:
       $schema: https://json-schema.org/draft/2020-12/schema
       type: object
@@ -1035,6 +1484,7 @@ spec:
       properties:
         kind:
           const: aws.s3
+          description: Always aws.s3 for this extension.
         interface:
           type: object
           required:
@@ -1043,6 +1493,7 @@ spec:
           properties:
             type:
               const: object_lambda
+              description: Always object_lambda for this interface type.
             operations:
               type: array
               minItems: 1
@@ -1055,6 +1506,12 @@ spec:
                   properties:
                     name:
                       const: WriteGetObjectResponse
+                      description: Send the changed object back to the app that asked for it, from inside an S3
+                        Object Lambda function.
                   additionalProperties: false
+              description: The operations that your S3 Object Lambda function calls. Today this is only WriteGetObjectResponse.
           additionalProperties: true
+          description: What your workload needs from S3, and which S3 operations it calls.
       additionalProperties: true
+      description: 'An object_lambda Condition for Amazon S3: an S3 Object Lambda function that sends back changed
+        objects.'

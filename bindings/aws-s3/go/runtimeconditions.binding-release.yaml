@@ -1,16 +1,16 @@
 apiVersion: runtimeconditions.io/binding-release/v1alpha1
 dependencyLock:
     extensions:
-        - id: https://runtimeconditions.io/extensions/aws/s3/0.2.0/runtimeconditions.extension.yaml
-          version: 0.2.0
-          sourceSha256: 777820d35404d8137ab96e3891d6c6d3c8b491d75accf94c7fdd6e89f6b4ce7b
-          semanticSha256: 086dd413b50e8e8fefd416701040b6cb111ab7ce32c88a12924e7f23bd549bd5
+        - id: https://runtimeconditions.io/extensions/aws/s3/0.3.0/runtimeconditions.extension.yaml
+          version: 0.3.0
+          sourceSha256: d83497ffbffa5175bed377ba9a47703fb70e3b77a8efdd17e598f6cb4ab5ba97
+          semanticSha256: e3f3d1c5031e8c91a5d26d741f384b3792a0e485415d9d937a846ccd2f0fb89b
           sourceBackend: catalog
-          sourceLocator: catalog:aws/s3/releases/0.2.0/runtimeconditions.extension.yaml
+          sourceLocator: catalog:aws/s3/releases/0.3.0/runtimeconditions.extension.yaml
 kind: RuntimeConditionsBindingRelease
 model:
     apiVersion: runtimeconditions.io/binding-model/v1alpha1
-    semanticSha256: 614f76d1e98e60e414d8408322b9a71bf704a8d4431a90f2ed5f574687c03838
+    semanticSha256: 0f8384e146409419267a16088719f750d07f78868a1fa80fc27953ff23195bc1
 package:
     coordinate: runtimeconditions.io/x/aws/s3
     language: go
@@ -18,7 +18,7 @@ package:
     name: s3
     packageKey: aws-s3
     publicationMode: github-tag
-    version: v0.2.1
+    version: v0.3.0
 packageDependencies: []
 provenance:
     mode: production
@@ -31,8 +31,8 @@ provenance:
         version: v0.4.0
         sha256: bd5a4ea6c28bfea5f6d91742533866b4e13c223edf73a8a71a4edf1de1b6d98e
     sourceDirectory: bindings/aws-s3/go
-    targetReleaseTag: bindings/aws-s3/go/v0.2.1
+    targetReleaseTag: bindings/aws-s3/go/v0.3.0
 rootExtension:
-    id: https://runtimeconditions.io/extensions/aws/s3/0.2.0/runtimeconditions.extension.yaml
-    version: 0.2.0
-    semanticSha256: 086dd413b50e8e8fefd416701040b6cb111ab7ce32c88a12924e7f23bd549bd5
+    id: https://runtimeconditions.io/extensions/aws/s3/0.3.0/runtimeconditions.extension.yaml
+    version: 0.3.0
+    semanticSha256: e3f3d1c5031e8c91a5d26d741f384b3792a0e485415d9d937a846ccd2f0fb89b

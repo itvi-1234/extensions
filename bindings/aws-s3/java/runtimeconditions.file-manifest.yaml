@@ -1,24 +1,25 @@
 apiVersion: runtimeconditions.io/file-manifest/v1alpha1
 kind: RuntimeConditionsFileManifest
 files:
-    pom.xml: 02ecfaa2fdc26f1055c3acf969f61833a7de993fd9efbac44fbaf0a5d6b2a1fa
-    src/main/java/io/runtimeconditions/bindings/awss3/AwsS3Field.java: e65c7e78f4d6820bc571b45d8922f7b839bd94063d7ce90ef101f6eea5a1b854
-    src/main/java/io/runtimeconditions/bindings/awss3/Bindings.java: 25f6c856f670ca67347b433b5bd8243af2d34f6f488e9b840ff7fc5b54924223
-    src/main/java/io/runtimeconditions/bindings/awss3/Bucket.java: b84dd3f4c7cd93d532913d0cb9120c63d493c6ad86657b11ee0bb6616546e1be
-    src/main/java/io/runtimeconditions/bindings/awss3/BucketOperations.java: 89d7ad8df7fe01c73c3687be9de84d02ab8ca83749940ea23a6a5e64dc5995fc
-    src/main/java/io/runtimeconditions/bindings/awss3/BucketOperationsItem.java: d54c30ee443ebe6b9dfa0506d8ca53e108dcf94763cbe16e702f96c07ba0ba32
-    src/main/java/io/runtimeconditions/bindings/awss3/BucketOperationsItemName.java: c8d22b3b45c635dbcd6b6cc6745327be49d333a1b396cdfbb97d532eed3d8110
-    src/main/java/io/runtimeconditions/bindings/awss3/Declaration.java: 0b8de315844b4436c80b6b48942b6cb498cbde1e33e711a1d0baa6ebf04ad5bb
-    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambda.java: 791753533c319a6064af9f64c2c4cd126f42c97241f4547441d80ffe6ccb5cb9
-    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambdaOperations.java: cce2b6a7461e1a2053a47036a2cb0759b71a379f745e2c3ef3f2054baa44441c
-    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambdaOperationsItem.java: c8b1b1995df1d4d947801d887ba095535444ad344ac35fde77a2dfc7e295c3b6
-    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambdaOperationsItemName.java: 971e5f17cf0e38f5bcd80e59ce402df5c34c4cbe6d7012bae56f5d7ef2704b75
-    src/main/java/io/runtimeconditions/bindings/awss3/Role.java: 934b0850148b7ff809fb405834ef5458475f8caee66f6c6891e6f9ef8999bc06
-    src/main/java/io/runtimeconditions/bindings/awss3/Service.java: c2a974c7d71c202b215c1c658e11c056f448ee2b342408207fe54c0fd41eb946
-    src/main/java/io/runtimeconditions/bindings/awss3/ServiceOperations.java: 1b6ac2c156da627476097ea65324a69026003ffbf383ef8faededfafa3130431
-    src/main/java/io/runtimeconditions/bindings/awss3/ServiceOperationsItem.java: 78029436937709d0c1d21ce433b53404679b65a207750ab6130621c0b7ec7f7e
-    src/main/java/io/runtimeconditions/bindings/awss3/ServiceOperationsItemName.java: ccc3243aa6d968a57e83d03ab32146e70a45aa187f5fa08a44d9ee88aaf4d7c9
-    src/main/resources/runtimeconditions/runtimeconditions.binding-model.yaml: ba27e2cba88e2ddcc546bccadd9d94cb0a74b7e690e11a561492127894b5a319
-    src/main/resources/runtimeconditions/runtimeconditions.bindings.yaml: 15cee768a6195586d9cbf14bcb3f37c1d8138e9e4a2140153d9c39f4877f5bcd
-    src/main/resources/runtimeconditions/runtimeconditions.extension.yaml: 777820d35404d8137ab96e3891d6c6d3c8b491d75accf94c7fdd6e89f6b4ce7b
-    src/main/resources/runtimeconditions/runtimeconditions.file-manifest.yaml: f80fca60fc2cd07f7d362bb69c3fbb173c2bc3b7dac728459185ccc70831e876
+    README.md: 3dc27728f4cd9d2ba2032461bb7c45872185a933ae0e5ee0f6c66d93168ec2a1
+    pom.xml: a8ece3215aedc8cf345c535ef737c8bdb5d5da3a7671db9df1cba5ab32cfdc09
+    src/main/java/io/runtimeconditions/bindings/awss3/AwsS3Field.java: 4f5dbbfdca3be9f016c71351bfc01cf860bc8507ed4f89d05752042507609a1a
+    src/main/java/io/runtimeconditions/bindings/awss3/Bindings.java: de3ad2a9446defd4a411cc6637b7559be9d43afabf5c9507af359c5e57174717
+    src/main/java/io/runtimeconditions/bindings/awss3/Bucket.java: 98ccdbf82e8cd1948f7222384df063c04c33a3a63492a21ab39b152d6b9ff654
+    src/main/java/io/runtimeconditions/bindings/awss3/BucketOperations.java: c3d9e8961c1aba1f7328d800e6555da8da5fd1f7558c5307a96f4e2e519b4118
+    src/main/java/io/runtimeconditions/bindings/awss3/BucketOperationsItem.java: 860c164eff38b79c18ef514b4718cbe9ce30f568417d52c512a78c161edd4fe5
+    src/main/java/io/runtimeconditions/bindings/awss3/BucketOperationsItemName.java: de4af6cba0d882438364d79aa381ea148cce795ed7ab6adbe0523e068f645543
+    src/main/java/io/runtimeconditions/bindings/awss3/Declaration.java: 279dac5ecbbe19a9c104a32b5d5b57116557e7283e03a756b1d3eaf3f0518c48
+    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambda.java: 2200b5494b99c7cfee30847987c4bc91b051b5f558070f69aaf4dfaa0cb4097b
+    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambdaOperations.java: 8859ff74af86eb3b0721d4522694fb912e6b78e029fedecfab6305d500244345
+    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambdaOperationsItem.java: f019a8501ac921daa419e3b53aff42ec8e3a13281adf47aa943db3d62da4833b
+    src/main/java/io/runtimeconditions/bindings/awss3/ObjectLambdaOperationsItemName.java: 6d8658fcde0256492ae7824e378965086e79c49834cddd20b818228a2a253771
+    src/main/java/io/runtimeconditions/bindings/awss3/Role.java: 4442943454438db84cad4ec34de823d38cf82181d6cfdb5087faf8fab7359122
+    src/main/java/io/runtimeconditions/bindings/awss3/Service.java: 156a417938b5be81c4ceaa0d905448d1781eaa3752d660c3d4a888c56ad079f9
+    src/main/java/io/runtimeconditions/bindings/awss3/ServiceOperations.java: 1eb9a009b94a23c1343f537abc9921b00847596c2bf7c912dd1b660c11aeb2c1
+    src/main/java/io/runtimeconditions/bindings/awss3/ServiceOperationsItem.java: a72bbecf5c801b96595c2e80088a2a38478ea3818511f9296b8a70d81dc52cad
+    src/main/java/io/runtimeconditions/bindings/awss3/ServiceOperationsItemName.java: 8e87811e310a385d22fe29d50d89d346b68db5099fdad8c068c100a092ef015d
+    src/main/resources/runtimeconditions/runtimeconditions.binding-model.yaml: a76fce528144d1db13f8c86bd095089b79cce4c689484f3ae5b19f1a62b1188c
+    src/main/resources/runtimeconditions/runtimeconditions.bindings.yaml: b441b493cdc4aec3f03013acbbc0a97f51be0a64323ec017b8e864712058f267
+    src/main/resources/runtimeconditions/runtimeconditions.extension.yaml: d83497ffbffa5175bed377ba9a47703fb70e3b77a8efdd17e598f6cb4ab5ba97
+    src/main/resources/runtimeconditions/runtimeconditions.file-manifest.yaml: fc9efb15ba49d4e923449f41d7678d1ccec9604f9e807f28ee9ae67223952584
