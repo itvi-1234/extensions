@@ -1,8 +1,5 @@
 # Extension binding tooling
 
-The original implementation standard and the phase records were removed from
-this folder and remain in git history. The repository owner's standing
-overrides, recorded below, govern generation and publication.
 The shared Go resolver and normalizer feed native Go and Python emitters. Native TypeScript
 and Java emitters live under `emitters/typescript/` and `emitters/java/`.
 The Go orchestrator exposes eight commands through Go's standard `flag` package.
@@ -81,12 +78,6 @@ checked before use. The helper runtime that selects targets and commits is
 separate from the Python tooling environment used for generation. After a successful generation run,
 the workflow explicitly dispatches the existing docs build using
 `DOCS_REPO_DISPATCH_TOKEN`, including when no generated commit was needed.
-
-On 2026-10-07, the repository owner explicitly directed Phase 6 to generate and
-commit bindings to `main`, replacing the manual generation and review-PR path.
-That direction supersedes the relevant delivery steps in the original
-implementation standard. Phase 5's shared
-conformance verification decision remains in effect.
 
 ## Go binding publication
 
@@ -339,11 +330,6 @@ verified workspace tools and records their actual identities. A separately
 released tooling lock is optional future work.
 
 ## Phase 5 verification scope
-
-On 2026-10-06, the repository owner explicitly overruled the per-target
-conformance requirement in the original implementation standard. This decision
-replaces that standard's Section 13 gates 8–11 for production packages
-and moves generated-package unit exercises (gate 7) into the shared tooling suite.
 
 The generation mechanism is tested against the existing 13 synthetic cases for
 schema shapes, naming, dependencies, unsupported input, and determinism. Native
