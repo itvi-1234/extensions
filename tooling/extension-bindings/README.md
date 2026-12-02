@@ -197,6 +197,14 @@ registry data only, and later pushes update the same comment. A second
 workflow, `publish-setup-card-comment.yml`, posts it, so pull requests from
 forks get the comment too.
 
+The card ends with an **After the merge** table: for each package and registry
+the merge regenerates, the newest version on the registry now, the version in
+packages.yaml after the merge, and what happens: it publishes the new version,
+it is a first release, or the version is older than the registry's newest and
+needs a bump. Packages whose version is already published are folded into a
+list below it. The comment also appears when the merge only publishes new
+versions, so the table is seen.
+
 Maven Central uploads are published by hand in the Portal unless
 `maven_auto_publish` (or `auto_publish` on `binding-publish-maven.yml`) is set.
 Then each upload is published once it passes validation, and the workflow waits
