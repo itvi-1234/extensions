@@ -33,6 +33,7 @@ import re
 import subprocess
 import sys
 import time
+import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
@@ -266,6 +267,11 @@ def report(findings: list[Finding], execute: bool) -> str:
     return "\n".join(lines)
 
 
+# GitHub's API sometimes answers 502 or 503 for a moment.
+GITHUB_ATTEMPTS = 4
+GITHUB_RETRY_SECONDS = 10
+
+
 class GitHub:
     """The few Actions REST calls dispatch needs, authenticated with the job's token."""
 
@@ -279,9 +285,19 @@ class GitHub:
             headers={"Authorization": f"Bearer {self.token}", "Accept": "application/vnd.github+json",
                      "X-GitHub-Api-Version": "2022-11-28", "Content-Type": "application/json"},
         )
-        with urllib.request.urlopen(request, timeout=60) as response:
-            payload = response.read()
-        return json.loads(payload) if payload else {}
+        # A read is asked again when GitHub fails for a moment. A dispatch is not, because asking twice could start
+        # two runs; dispatch() checks for its run before it asks again.
+        attempts = GITHUB_ATTEMPTS if method == "GET" else 1
+        for attempt in range(1, attempts + 1):
+            try:
+                with urllib.request.urlopen(request, timeout=60) as response:
+                    payload = response.read()
+                return json.loads(payload) if payload else {}
+            except urllib.error.HTTPError as error:
+                if error.code not in publish_setup.RETRY_CODES or attempt == attempts:
+                    raise
+            time.sleep(GITHUB_RETRY_SECONDS * attempt)
+        raise AssertionError("unreachable")
 
 
 def dispatch(
@@ -291,18 +307,33 @@ def dispatch(
 ) -> dict:
     """Start a workflow_dispatch run and wait for it to finish. Returns the finished run."""
     started = now() - timedelta(seconds=5)
-    github.request("POST", f"actions/workflows/{workflow}/dispatches", {"ref": ref, "inputs": inputs})
-    deadline = now() + timedelta(seconds=timeout)
-    run = None
-    while run is None:
+
+    def started_run() -> dict | None:
         listing = github.request("GET", f"actions/workflows/{workflow}/runs?event=workflow_dispatch&branch={ref}&per_page=20")
         mine = [
             item for item in listing.get("workflow_runs", [])
             if datetime.fromisoformat(item["created_at"].replace("Z", "+00:00")) >= started
             and item.get("triggering_actor", {}).get("login") == "github-actions[bot]"
         ]
-        if mine:
-            run = min(mine, key=lambda item: item["created_at"])
+        return min(mine, key=lambda item: item["created_at"]) if mine else None
+
+    run = None
+    for attempt in range(1, GITHUB_ATTEMPTS + 1):
+        try:
+            github.request("POST", f"actions/workflows/{workflow}/dispatches", {"ref": ref, "inputs": inputs})
+            break
+        except urllib.error.HTTPError as error:
+            if error.code not in publish_setup.RETRY_CODES or attempt == GITHUB_ATTEMPTS:
+                raise
+            # A failed answer can still have started the run; only ask again when it did not.
+            sleep(GITHUB_RETRY_SECONDS * attempt)
+            if run := started_run():
+                break
+            print(f"{workflow}: GitHub answered HTTP {error.code}; asking again.", flush=True)
+    deadline = now() + timedelta(seconds=timeout)
+    while run is None:
+        run = started_run()
+        if run:
             break
         if now() > deadline:
             raise TimeoutError(f"{workflow} did not start a run")
