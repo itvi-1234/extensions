@@ -18,6 +18,10 @@ PyPI   A project that is not on PyPI needs a pending trusted publisher, and the
        card lists the values to type in. The first upload turns it into the
        project's trusted publisher, so a project that exists needs nothing.
 
+The card ends with a table of every package the merge regenerates, in every
+language: the newest version its registry has now, the version in
+packages.yaml after the merge, and whether the merge publishes it.
+
 Go and Maven Central need no setup. Everything here reads public registry
 data, so the check needs no token. It parses YAML and runs git, and never runs
 code from the pull request's packages.
@@ -27,6 +31,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import time
 import urllib.error
 import urllib.request
@@ -37,7 +42,7 @@ from typing import Callable, TypeVar
 
 import yaml
 
-from generation import CATALOG_FILE, automatic_targets, write_outputs
+from generation import CATALOG_FILE, _yaml_at, automatic_targets, write_outputs
 
 MARKER = "<!-- publish-setup-card -->"
 OWNER, REPOSITORY = "runtimeconditions", "extensions"
@@ -147,6 +152,111 @@ def packages(root: Path, base: str, head: str) -> list[Package]:
     return found
 
 
+REGISTRIES = {"go": "Go", "python": "PyPI", "typescript": "npm", "java": "Maven Central"}
+LANGUAGE_ORDER = list(REGISTRIES)
+
+
+@dataclass(frozen=True)
+class Change:
+    """What one package's registry looks like now, and the version the merge leads to."""
+
+    target: str
+    language: str
+    name: str
+    version: str  # in packages.yaml after the merge
+    latest: str | None  # newest version on the registry now, or None when it has none
+    published: bool  # the registry already has this version
+
+
+def changes(root: Path, base: str, head: str) -> list[Package]:
+    """Every package, in every language, that the pull request would regenerate."""
+    chosen, _ = automatic_targets(root, base, head)
+    catalog = yaml.safe_load((root / CATALOG_FILE).read_text(encoding="utf-8"))["packages"]
+    found = []
+    for target in chosen:
+        key, language = target.split(":")
+        config = catalog[key]["languages"][language]
+        found.append(Package(target, language, str(config["coordinate"]), str(config["version"])))
+    return sorted(found, key=lambda item: (item.target.split(":")[0], LANGUAGE_ORDER.index(item.language)))
+
+
+def version_order(version: str) -> tuple:
+    return tuple(int(part) if part.isdigit() else -1 for part in re.split(r"[.-]", version))
+
+
+def newest(versions: set[str]) -> str | None:
+    return max(versions, key=version_order) if versions else None
+
+
+def registry_versions(package: Package, get: Fetch) -> set[str]:
+    """The versions a package's registry lists, without a leading v; empty when the package is not there."""
+    if package.language == "go":
+        body = get(f"https://proxy.golang.org/{package.name}/@v/list")
+        return {line.strip().removeprefix("v") for line in (body or b"").decode().splitlines() if line.strip()}
+    if package.language == "python":
+        body = get(f"https://pypi.org/pypi/{package.name}/json")
+        return set(json.loads(body).get("releases", {})) if body else set()
+    if package.language == "typescript":
+        body = get("https://registry.npmjs.org/" + package.name.replace("/", "%2F"))
+        return set(json.loads(body).get("versions", {})) - {STAGE_PLACEHOLDER} if body else set()
+    group, artifact = package.name.split(":")
+    body = get(f"https://repo1.maven.org/maven2/{group.replace('.', '/')}/{artifact}/maven-metadata.xml")
+    return set(re.findall(r"<version>([^<]+)</version>", body.decode())) if body else set()
+
+
+def look_up_changes(found: list[Package], get: Fetch = fetch) -> list[Change]:
+    def change(package: Package) -> Change:
+        versions = registry_versions(package, get)
+        return Change(package.target, package.language, package.name, package.version, newest(versions),
+                      package.version in versions)
+
+    return gather(found, change)
+
+
+def older(change: Change) -> bool:
+    """The version is not published, but the registry already has a newer one, so the version needs a bump."""
+    return not change.published and change.latest is not None and \
+        version_order(change.version) < version_order(change.latest)
+
+
+def what_happens(change: Change) -> str:
+    if change.published:
+        return "already published; nothing to publish"
+    if older(change):
+        return f"⚠️ older than {change.latest} on the registry; bump the version in packages.yaml"
+    if change.latest is None:
+        staged = ", staged for approval on npmjs.com" if change.language == "typescript" else ""
+        return f"first release{staged}"
+    return f"publishes {change.version}"
+
+
+def changes_table(found: list[Change]) -> list[str]:
+    """New versions in a table; packages whose version is already out are folded away, since a change to shared
+    tooling regenerates every package."""
+    key = lambda item: item.target.split(":")[0]  # noqa: E731
+    lines = ["", "#### After the merge", ""]
+    publishing = [item for item in found if not item.published]
+    if publishing:
+        lines += ["| Package | Registry | Now | After the merge | What happens |", "| --- | --- | --- | --- | --- |"]
+        lines += [
+            f"| {key(item)} | {REGISTRIES[item.language]} | {item.latest or '—'} | {item.version} | {what_happens(item)} |"
+            for item in publishing
+        ]
+    else:
+        lines.append("No new versions: every regenerated package keeps a version its registry already has.")
+    same = [item for item in found if item.published]
+    if same:
+        lines += [
+            "",
+            f"<details><summary>Regenerated, version already published ({len(same)})</summary>",
+            "",
+            *[f"- {key(item)} on {REGISTRIES[item.language]}: {item.version}" for item in same],
+            "",
+            "</details>",
+        ]
+    return lines
+
+
 def npm_state(package: Package, get: Fetch) -> str:
     body = get("https://registry.npmjs.org/" + package.name.replace("/", "%2F"))
     if body is None:
@@ -191,7 +301,7 @@ def trust_command(names: list[str]) -> str:
     )
 
 
-def card(findings: list[Finding]) -> str:
+def card(findings: list[Finding], after: list[Change] | None = None) -> str:
     by_state: dict[str, list[str]] = {}
     for finding in findings:
         by_state.setdefault(finding.state, []).append(finding.package.name)
@@ -270,6 +380,8 @@ def card(findings: list[Finding]) -> str:
     if rest:
         lines += ["", f"<details><summary>No setup needed ({len(rest)})</summary>", "", *rest, "", "</details>"]
     lines += ["", "Go and Maven Central need no setup."]
+    if after:
+        lines += changes_table(after)
     return "\n".join(lines) + "\n"
 
 
@@ -281,8 +393,12 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     findings = inspect(packages(args.root, args.base, args.head))
-    args.output.write_text(card(findings), encoding="utf-8")
-    needed = any(finding.state in ACTION or finding.state == NPM_NEW for finding in findings)
+    after = look_up_changes(changes(args.root, args.base, args.head))
+    args.output.write_text(card(findings, after), encoding="utf-8")
+    # The comment also appears when the merge only publishes new versions, so the table is seen.
+    needed = any(finding.state in ACTION or finding.state == NPM_NEW for finding in findings) or any(
+        not item.published for item in after
+    )
     write_outputs(needed=str(needed).lower())
     print(args.output.read_text(encoding="utf-8"))
 

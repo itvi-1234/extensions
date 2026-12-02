@@ -128,6 +128,58 @@ class GatherTests(unittest.TestCase):
             self.run_rounds({5: 3})
 
 
+class ChangesTests(unittest.TestCase):
+    def package(self, language: str, name: str, version: str) -> Package:
+        return Package(f"queue:{language}", language, name, version)
+
+    def test_each_registry_lists_its_versions(self) -> None:
+        bodies = {
+            "https://proxy.golang.org/example.com/x/queue/@v/list": b"v0.1.0\nv0.2.0\n",
+            "https://pypi.org/pypi/example-queue/json": json.dumps({"releases": {"0.1.0": []}}).encode(),
+            "https://registry.npmjs.org/@example%2Fqueue": npm_document({"0.0.0-stage": {}, "0.1.0": {}}, "0.1.0"),
+            "https://repo1.maven.org/maven2/io/example/queue/maven-metadata.xml":
+                b"<metadata><versioning><versions><version>0.1.0</version></versions></versioning></metadata>",
+        }
+        get = Registries(bodies)
+        self.assertEqual(script.registry_versions(self.package("go", "example.com/x/queue", "0.2.0"), get),
+                         {"0.1.0", "0.2.0"})
+        self.assertEqual(script.registry_versions(self.package("python", "example-queue", "0.2.0"), get), {"0.1.0"})
+        self.assertEqual(script.registry_versions(self.package("typescript", "@example/queue", "0.2.0"), get),
+                         {"0.1.0"})
+        self.assertEqual(script.registry_versions(self.package("java", "io.example:queue", "0.2.0"), get), {"0.1.0"})
+        self.assertEqual(script.registry_versions(self.package("python", "example-missing", "0.1.0"), get), set())
+
+    def test_the_newest_version_is_compared_by_number(self) -> None:
+        self.assertEqual(script.newest({"0.9.0", "0.10.0", "0.2.1"}), "0.10.0")
+        self.assertIsNone(script.newest(set()))
+
+    def test_the_table_says_what_the_merge_does(self) -> None:
+        after = [
+            script.Change("env:go", "go", "example.com/x/env", "0.4.0", "0.3.0", False),
+            script.Change("env:python", "python", "example-env", "0.3.0", "0.3.0", True),
+            script.Change("gpu:typescript", "typescript", "@example/gpu", "0.2.0", None, False),
+            script.Change("gpu:java", "java", "io.example:gpu", "0.2.0", None, False),
+            script.Change("queue:go", "go", "example.com/x/queue", "0.1.0", "0.10.0", False),
+        ]
+        text = script.card([], after)
+        self.assertIn("#### After the merge", text)
+        self.assertIn("| env | Go | 0.3.0 | 0.4.0 | publishes 0.4.0 |", text)
+        self.assertIn("| gpu | npm | — | 0.2.0 | first release, staged for approval on npmjs.com |", text)
+        self.assertIn("| gpu | Maven Central | — | 0.2.0 | first release |", text)
+        self.assertIn("| queue | Go | 0.10.0 | 0.1.0 | ⚠️ older than 0.10.0 on the registry; bump the version", text)
+        # Versions already out are folded away.
+        self.assertNotIn("| env | PyPI", text)
+        self.assertIn("Regenerated, version already published (1)", text)
+        self.assertIn("- env on PyPI: 0.3.0", text)
+
+    def test_only_published_versions_say_so(self) -> None:
+        text = script.card([], [script.Change("env:python", "python", "example-env", "0.3.0", "0.3.0", True)])
+        self.assertIn("No new versions", text)
+
+    def test_no_table_without_changes(self) -> None:
+        self.assertNotIn("After the merge", script.card([]))
+
+
 class CardTests(unittest.TestCase):
     def test_one_package_gets_one_trust_command_and_several_get_a_loop(self) -> None:
         one = script.trust_command(["@example/a"])
