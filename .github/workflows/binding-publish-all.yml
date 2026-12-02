@@ -16,7 +16,8 @@ name: Publish bindings to every registry
 
 on:
   workflow_run:
-    workflows: [Generate and commit Go, Python, TypeScript and Java bindings]
+    # Quoted: the name has commas, which would otherwise split it into three names.
+    workflows: ["Generate and commit Go, Python, TypeScript and Java bindings"]
     types: [completed]
     branches: [main]
   workflow_dispatch:
