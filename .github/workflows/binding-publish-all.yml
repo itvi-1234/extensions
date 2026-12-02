@@ -4,9 +4,21 @@ name: Publish bindings to every registry
 # the per-registry publish workflows (Go tags, PyPI, npm, Maven Central) side by
 # side and waits for them. Each registry is still published by its own workflow,
 # so npm and PyPI trusted publishing keep matching those workflow files, and the
-# pypi and maven-central environments still ask for approval.
+# pypi and maven-central environments still apply. They ask for approval only if
+# required reviewers are set on them, which they are not today.
+#
+# It also runs by itself after binding generation succeeds on main, for every
+# package and language, as a real run with setup_done and Maven auto publish on:
+# the pull request card asked maintainers to do any registry setup before the
+# merge. When another generation run is queued or running, this run publishes
+# nothing, because that run starts publishing again when it finishes. So many
+# merges at once lead to one publication, after the last generation.
 
 on:
+  workflow_run:
+    workflows: [Generate and commit Go, Python, TypeScript and Java bindings]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       packages:
@@ -50,22 +62,63 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  gate:
+    # A run started by generation goes ahead only after a successful generation of main, and only when no other
+    # generation run is waiting or running: that one starts publishing again when it finishes.
+    if: >-
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success'
+        && github.event.workflow_run.head_branch == 'main')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+    outputs:
+      publish: ${{ steps.check.outputs.publish }}
+    steps:
+      - name: Check for newer generation runs
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          if [[ "$EVENT" != workflow_run ]]; then
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          waiting=0
+          for status in queued in_progress waiting pending requested; do
+            count="$(gh api "repos/$REPO/actions/workflows/binding-generate.yml/runs?branch=main&status=$status&per_page=1" --jq .total_count)"
+            waiting=$((waiting + count))
+          done
+          if [[ "$waiting" -gt 0 ]]; then
+            echo "Another binding generation run is queued or running. It starts publishing when it finishes, so this run publishes nothing." >> "$GITHUB_STEP_SUMMARY"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
   preflight:
     # Lists every selected package with its registry status, and stops a real run that needs registry setup first.
-    if: github.ref == 'refs/heads/main'
+    needs: gate
+    if: needs.gate.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     outputs:
       languages: ${{ steps.plan.outputs.languages }}
       targets: ${{ steps.plan.outputs.targets }}
+    # A run started by generation has no inputs: every package and language, a real run, setup taken as done.
     env:
-      PACKAGES: ${{ inputs.packages }}
-      EXECUTE: ${{ !inputs.dry_run }}
-      GO: ${{ inputs.go }}
-      PYTHON: ${{ inputs.python }}
-      TYPESCRIPT: ${{ inputs.typescript }}
-      JAVA: ${{ inputs.java }}
-      SETUP_DONE: ${{ inputs.setup_done }}
+      PACKAGES: ${{ inputs.packages || 'all' }}
+      EXECUTE: ${{ github.event_name == 'workflow_run' || !inputs.dry_run }}
+      GO: ${{ github.event_name == 'workflow_run' || inputs.go }}
+      PYTHON: ${{ github.event_name == 'workflow_run' || inputs.python }}
+      TYPESCRIPT: ${{ github.event_name == 'workflow_run' || inputs.typescript }}
+      JAVA: ${{ github.event_name == 'workflow_run' || inputs.java }}
+      SETUP_DONE: ${{ github.event_name == 'workflow_run' || inputs.setup_done }}
 
     steps:
       - name: Check out repository
@@ -112,7 +165,7 @@ jobs:
     needs: preflight
     if: needs.preflight.outputs.languages != '[]'
     runs-on: ubuntu-24.04
-    # Covers environment approvals and, with Maven auto publish, waiting for packages to reach Maven Central.
+    # Covers environment approvals, if reviewers are set, and with Maven auto publish, waiting for earlier waves.
     timeout-minutes: 240
     strategy:
       fail-fast: false
@@ -123,8 +176,8 @@ jobs:
       # Starting another workflow with workflow_dispatch.
       actions: write
     env:
-      EXECUTE: ${{ !inputs.dry_run }}
-      MAVEN_AUTO_PUBLISH: ${{ inputs.maven_auto_publish }}
+      EXECUTE: ${{ github.event_name == 'workflow_run' || !inputs.dry_run }}
+      MAVEN_AUTO_PUBLISH: ${{ github.event_name == 'workflow_run' || inputs.maven_auto_publish }}
       LANGUAGE: ${{ matrix.language }}
       # Only the versions preflight found missing from this registry, not every selected package.
       TARGETS: ${{ fromJSON(needs.preflight.outputs.targets)[matrix.language] }}

@@ -200,14 +200,30 @@ def verify_archives(root: Path, output: Path, binding: GoBinding) -> None:
                 raise ValueError(f"{binding.target}: {suffix} bytes differ from committed source")
 
 
+def check_main(root: Path, source: str, bindings: list[GoBinding]) -> None:
+    """Main can move on while a publication runs, for example with a docs change. Tags still go on the packaged
+    commit, so that commit must be on main, and main must not have changed any of these modules since."""
+    head = git(root, "ls-remote", "origin", "refs/heads/main").split()[0]
+    if head == source:
+        return
+    git(root, "fetch", "--no-tags", "origin", "refs/heads/main")
+    current = git(root, "rev-parse", "FETCH_HEAD").strip()
+    if subprocess.run(["git", "merge-base", "--is-ancestor", source, current], cwd=root).returncode != 0:
+        raise ValueError("main no longer contains the packaged commit; rerun publication on its current head")
+    changed = git(root, "diff", "--name-only", source, current, "--", *(binding.directory for binding in bindings))
+    if changed.strip():
+        raise ValueError(
+            f"main moved and changed {changed.split()[0]} after packaging; rerun publication on its current head"
+        )
+
+
 def preflight(root: Path, bindings: list[GoBinding], output: Path, github: GitHub) -> tuple[str, dict, list[str]]:
     source = clean_commit(root)
     publication = read_document(output / "publication.yaml")
     if publication != {"sourceCommit": source, "targets": [binding.target for binding in bindings]}:
         raise ValueError("publication artifacts do not identify this exact checkout and selected targets")
+    check_main(root, source, bindings)
     refs = dict((line.split()[1], line.split()[0]) for line in git(root, "ls-remote", "origin").splitlines())
-    if refs.get("refs/heads/main") != source:
-        raise ValueError("main moved after packaging; rerun publication on its current head")
     plan = read_document(output / "release-plan.yaml")
     planned = {entry["target"]: entry for entry in plan["releases"]}
     if set(planned) != {binding.target for binding in bindings}:
@@ -255,8 +271,7 @@ def promote(root: Path, bindings: list[GoBinding], output: Path, github: GitHub,
     if dry_run:
         summarize("Dry run passed: committed source, package versions, archives, live discovery pages, tags, and release assets verified. No publication was performed.")
         return
-    if git(root, "ls-remote", "origin", "refs/heads/main").split()[0] != source:
-        raise ValueError("main moved during preflight; rerun publication")
+    check_main(root, source, bindings)
     for binding in bindings:
         if binding.tag in new_tags:
             git(root, "-c", "user.name=github-actions[bot]",
