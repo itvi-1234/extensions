@@ -211,5 +211,14 @@ class SetupCardTests(unittest.TestCase):
         self.assertIsNone(script.setup_card(findings, lambda url: None))
 
 
+class WorkflowTests(unittest.TestCase):
+    def test_publishing_follows_the_generation_workflow_by_its_exact_name(self) -> None:
+        workflows = Path(__file__).parents[3] / ".github/workflows"
+        generate = yaml.safe_load((workflows / "binding-generate.yml").read_text(encoding="utf-8"))
+        publish = yaml.safe_load((workflows / "binding-publish-all.yml").read_text(encoding="utf-8"))
+        # A name with commas inside an unquoted [ ] list is read as several names, and nothing triggers.
+        self.assertEqual(publish[True]["workflow_run"]["workflows"], [generate["name"]])
+
+
 if __name__ == "__main__":
     unittest.main()
