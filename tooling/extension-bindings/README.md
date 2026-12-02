@@ -154,6 +154,23 @@ selected packages to Go, PyPI, npm and Maven Central from one dispatch on `main`
 It takes package keys (or `all`), a checkbox per language, `dry_run`, and
 `maven_auto_publish`.
 
+It also runs by itself after **Generate and commit** succeeds on `main`: every
+package and language, a real run, with `setup_done` and `maven_auto_publish`
+on, because the pull request card asked maintainers to do any registry setup
+before the merge. If another generation run is queued or running, it publishes
+nothing and leaves the job to the run that finishes last, so many merges at once
+lead to one publication. Preflight only sends each registry the versions it does
+not have, so a run with nothing new ends after the lookups. Nobody has to press
+anything: the `pypi` and `maven-central` environments have no required reviewers.
+Only a new npm package still waits for approval on npmjs.com. To add a manual
+gate later, set required reviewers on those environments in the repository
+settings; the run then waits for one of them.
+
+Go tags go on the commit that was packaged. Main may move on during the run, for
+example with a docs change, as long as that commit stays on main and none of the
+published modules changed since; otherwise the Go publish stops and asks for a
+new run.
+
 1. A preflight job looks each selected package up on its registry and writes a
    table to the run summary: already published (skipped), new version, or first
    release. A first release needs a one-time setup that the workflow cannot do:
@@ -177,8 +194,9 @@ It takes package keys (or `all`), a checkbox per language, `dry_run`, and
    (`binding-promote.yml`, `binding-publish-pypi.yml`, `binding-publish-npm.yml`,
    `binding-publish-maven.yml`) and waits for it. Because each registry is still
    published by its own workflow, trusted publishing keeps matching those files,
-   and the `pypi` and `maven-central` environments still ask for approval. The
-   per-registry workflows also stay usable on their own.
+   and the `pypi` and `maven-central` environments still apply (they ask for
+   approval only if required reviewers are set on them). The per-registry
+   workflows also stay usable on their own.
 
 Before the merge, **Publishing setup card** (`publish-setup-card.yml`)
 comments on every pull request that can change bindings with the npm and PyPI

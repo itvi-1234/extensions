@@ -209,16 +209,38 @@ class PublicationTests(unittest.TestCase):
         with patch("publish.urlopen", return_value=io.BytesIO(go_page(binding).encode())):
             check_discovery(binding)
 
-    def test_remote_main_movement_is_rejected(self):
+    def move_main(self, path: str, content: str = "new head\n", rewrite: bool = False) -> None:
         other = self.work / "other"
-        git(self.root, "clone", "--branch", "main", str(self.remote), str(other))
-        git(other, "config", "user.name", "Test")
-        git(other, "config", "user.email", "test@example.invalid")
-        (other / "new-input.txt").write_text("new head\n")
+        if not other.exists():
+            git(self.root, "clone", "--branch", "main", str(self.remote), str(other))
+            git(other, "config", "user.name", "Test")
+            git(other, "config", "user.email", "test@example.invalid")
+        if rewrite:
+            # History that does not contain the packaged commit, as after a force push.
+            git(other, "checkout", "--orphan", "rewritten")
+        target = other / path
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(content)
         git(other, "add", ".")
         git(other, "commit", "-m", "Main moved")
-        git(other, "push", "origin", "main")
-        with self.assertRaisesRegex(ValueError, "main moved"):
+        git(other, "push", "--force", "origin", "HEAD:main")
+
+    def test_main_moving_without_touching_the_modules_is_accepted(self):
+        # A docs change merged while publishing does not change what the tags point at.
+        self.move_main("docs/notes.md")
+        promote(self.root, self.bindings, self.output, self.github, False)
+        refs = git(self.root, "ls-remote", "origin")
+        for binding in self.bindings:
+            self.assertIn(binding.tag, refs)
+
+    def test_main_changing_a_module_after_packaging_is_rejected(self):
+        self.move_main(f"{self.bindings[0].directory}/later.go", "package later\n")
+        with self.assertRaisesRegex(ValueError, "main moved and changed .*later.go"):
+            preflight(self.root, self.bindings, self.output, self.github)
+
+    def test_main_without_the_packaged_commit_is_rejected(self):
+        self.move_main("docs/notes.md", rewrite=True)
+        with self.assertRaisesRegex(ValueError, "no longer contains the packaged commit"):
             preflight(self.root, self.bindings, self.output, self.github)
 
     def test_dependency_version_mismatch_is_rejected(self):
