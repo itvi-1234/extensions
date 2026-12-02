@@ -26,12 +26,10 @@ from generation import git, select_targets, summarize
 
 # Right after a tag push, Go's checksum database can ask GitHub for the tag
 # before GitHub serves it, answer "unknown revision", and cache that answer for
-# up to about 30 minutes. Waiting a little after the push usually avoids it, and
-# the smoke test retries for longer than that cache lasts.
+# about 30 minutes. Waiting a minute before the smoke test asks avoids that.
+# If it still happens, the release is fine: run the workflow again later, and
+# it reuses the tags and only repeats the smoke test.
 TAG_SETTLE_SECONDS = 60
-SMOKE_RETRY_SECONDS = 120
-SMOKE_ATTEMPTS = 20
-NOT_VISIBLE_YET = ("404 Not Found", "unknown revision", "invalid version")
 
 SUFFIXES = (".module.zip", ".source.zip", ".runtimeconditions.binding-model.yaml",
             ".runtimeconditions.binding-release.yaml", ".runtimeconditions.bindings.yaml",
@@ -286,24 +284,6 @@ def promote(root: Path, bindings: list[GoBinding], output: Path, github: GitHub,
         summarize(f"Published `{binding.module}@v{binding.version}`: " + release["html_url"])
 
 
-def go_get(module: str, consumer: Path, env: dict[str, str]) -> None:
-    """go get a module version, waiting while Go's servers do not see a new tag yet."""
-    for attempt in range(1, SMOKE_ATTEMPTS + 1):
-        result = subprocess.run(["go", "get", module], cwd=consumer, env=env, capture_output=True, text=True)
-        sys.stderr.write(result.stderr)
-        if result.returncode == 0:
-            return
-        if attempt == SMOKE_ATTEMPTS or not any(text in result.stderr for text in NOT_VISIBLE_YET):
-            raise subprocess.CalledProcessError(result.returncode, result.args, result.stdout, result.stderr)
-        print(
-            f"{module} is not visible to Go yet (attempt {attempt} of {SMOKE_ATTEMPTS}); "
-            f"Go's servers may still cache an answer from before the tag existed. Trying again in "
-            f"{SMOKE_RETRY_SECONDS} seconds.",
-            flush=True,
-        )
-        time.sleep(SMOKE_RETRY_SECONDS)
-
-
 def smoke(bindings: list[GoBinding]) -> None:
     for proxy in ("direct", "https://proxy.golang.org,direct"):
         with tempfile.TemporaryDirectory(prefix="rc-go-install-") as temporary:
@@ -317,7 +297,7 @@ def smoke(bindings: list[GoBinding]) -> None:
                 (consumer / "go.mod").write_text("module consumer.invalid/bindings\n\ngo 1.25\n", encoding="utf-8")
                 (consumer / "main.go").write_text(
                     f'package main\nimport "{binding.module}"\nvar _ {binding.name}.Declaration\nfunc main() {{}}\n', encoding="utf-8")
-                go_get(binding.module + "@v" + binding.version, consumer, env)
+                subprocess.run(["go", "get", binding.module + "@v" + binding.version], cwd=consumer, env=env, check=True)
                 subprocess.run(["go", "build", "./..."], cwd=consumer, env=env, check=True)
         summarize(f"Fresh consumer installation and unaliased imports passed with GOPROXY={proxy}.")
 

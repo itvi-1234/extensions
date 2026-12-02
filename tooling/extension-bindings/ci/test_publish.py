@@ -12,8 +12,6 @@ import zipfile
 
 import yaml
 
-import subprocess
-
 import publish
 from publish import (SUFFIXES, asset_paths, check_discovery, checksum_text, git,
                      ordered_targets, preflight, promote)
@@ -236,40 +234,6 @@ class PublicationTests(unittest.TestCase):
         self.write_catalog()
         with self.assertRaisesRegex(ValueError, "dependency is missing"):
             ordered_targets(self.root, "addon:go")
-
-
-class SmokeRetryTests(unittest.TestCase):
-    def result(self, code: int, stderr: str = "") -> subprocess.CompletedProcess:
-        return subprocess.CompletedProcess(["go", "get"], code, "", stderr)
-
-    def go_get(self, *results: subprocess.CompletedProcess):
-        with patch.object(publish.subprocess, "run", side_effect=list(results)) as run, patch.object(
-            publish.time, "sleep"
-        ) as sleep, patch.object(publish.sys, "stderr", io.StringIO()):
-            publish.go_get("example.com/x@v0.1.0", Path("."), {})
-        return run, sleep
-
-    def test_a_tag_go_does_not_see_yet_is_tried_again(self) -> None:
-        unseen = "reading https://sum.golang.org/lookup/example.com/x@v0.1.0: 404 Not Found\n" \
-                 "invalid version: unknown revision"
-        run, sleep = self.go_get(self.result(1, unseen), self.result(1, unseen), self.result(0))
-        self.assertEqual(run.call_count, 3)
-        sleep.assert_called_with(publish.SMOKE_RETRY_SECONDS)
-
-    def test_other_failures_stop_at_once(self) -> None:
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.go_get(self.result(1, "build constraints exclude all Go files"))
-
-    def test_it_gives_up_after_the_last_attempt(self) -> None:
-        unseen = self.result(1, "404 Not Found")
-        with self.assertRaises(subprocess.CalledProcessError):
-            self.go_get(*[unseen] * publish.SMOKE_ATTEMPTS)
-
-    def test_the_retries_outlast_the_checksum_database_cache(self) -> None:
-        # Go's servers keep a "not found" for about 30 minutes, and the job allows 60.
-        waited = (publish.SMOKE_ATTEMPTS - 1) * publish.SMOKE_RETRY_SECONDS + publish.TAG_SETTLE_SECONDS
-        self.assertGreater(waited, 30 * 60)
-        self.assertLess(waited, 50 * 60)
 
 
 if __name__ == "__main__":
