@@ -233,17 +233,27 @@ def publish(root: Path, targets: list[Target], execute: bool) -> None:
                     "(Staged Packages); skipped."
                 )
             elif status == "missing":
-                run(
-                    ["npm", "stage", "publish", "--access", "public", "--ignore-scripts"],
-                    destination,
-                    env={**os.environ, "NODE_AUTH_TOKEN": os.environ[STAGE_TOKEN]},
-                )
+                try:
+                    run(
+                        ["npm", "stage", "publish", "--access", "public", "--ignore-scripts"],
+                        destination,
+                        env={**os.environ, "NODE_AUTH_TOKEN": os.environ[STAGE_TOKEN]},
+                    )
+                except subprocess.CalledProcessError:
+                    if npm_status(package_name) == "missing":
+                        raise
+                    summarize(f"{package_name} was staged or published by another run meanwhile; skipped.")
+                    continue
                 staged.append(f"{package_name}@{version}")
                 summarize(f"Staged {package_name}@{version} as its first release.")
             else:
                 try:
                     run(["npm", "publish", "--access", "public", "--ignore-scripts"], destination)
                 except subprocess.CalledProcessError as error:
+                    # npm never takes a version twice; another run may have published it moments ago.
+                    if already_published(package_name, version):
+                        summarize(f"{package_name}@{version} was published by another run meanwhile; skipped.")
+                        continue
                     if package_name in untrusted:
                         raise ValueError(
                             f"npm refused {package_name}: it has no trusted publisher for this workflow. "

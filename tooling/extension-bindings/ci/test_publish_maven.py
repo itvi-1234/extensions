@@ -180,6 +180,20 @@ class MavenPublicationTests(RepoTestCase):
         self.assertEqual(count, 1)
         self.assertEqual(run.call_args.args[0], ["mvn", "-B", "-Prelease", "deploy"])
 
+    def test_a_refused_upload_that_another_run_already_published_is_skipped(self) -> None:
+        answers = iter([False, True])  # not on Central before the upload, on Central after the refusal
+        with patch.object(script, "run", side_effect=script.subprocess.CalledProcessError(1, ["mvn"])), patch.object(
+            script, "already_published", side_effect=lambda coordinate: next(answers)
+        ):
+            count = script.publish(self.root, select_targets(self.catalog, "addon:java"), True)
+        self.assertEqual(count, 0)
+
+    def test_a_refused_upload_points_to_the_portal_deployments(self) -> None:
+        with patch.object(script, "run", side_effect=script.subprocess.CalledProcessError(1, ["mvn"])), patch.object(
+            script, "already_published", return_value=False
+        ), self.assertRaisesRegex(ValueError, "refused .*addon.*may still be publishing"):
+            script.publish(self.root, select_targets(self.catalog, "addon:java"), True)
+
     def test_a_package_is_not_uploaded_before_what_it_depends_on_is_on_central(self) -> None:
         # The upload is released by hand, so in one run the dependency is uploaded but not yet on Central.
         with patch.object(script, "run") as run, patch.object(

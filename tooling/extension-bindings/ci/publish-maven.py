@@ -250,7 +250,19 @@ def publish(root: Path, targets: list[Target], execute: bool, auto: bool = False
                         pom_file.write_text(
                             auto_publish_settings(pom_file.read_text(encoding="utf-8")), encoding="utf-8"
                         )
-                    run(["mvn", "-B", "-Prelease", "deploy"], copy)
+                    try:
+                        run(["mvn", "-B", "-Prelease", "deploy"], copy)
+                    except subprocess.CalledProcessError as error:
+                        # Central never takes a version twice. The Portal has no documented lookup by
+                        # coordinates, so an upload another run made that is still publishing cannot be seen.
+                        if already_published(coordinate):
+                            summarize(f"{label} reached Maven Central from another run meanwhile; skipped.")
+                            continue
+                        raise ValueError(
+                            f"the Central Portal refused {label}. If another publish run uploaded this version "
+                            f"within the last hour, it may still be publishing: check {DEPLOYMENTS}, and when it "
+                            "is there, nothing needs doing. Otherwise the Maven output above has the reason."
+                        ) from error
                     if auto:
                         uploaded.append(coordinate)
                         summarize(f"Uploaded {label}; it passed validation and the Portal is publishing it.")

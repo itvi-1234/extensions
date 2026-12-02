@@ -57,6 +57,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       languages: ${{ steps.plan.outputs.languages }}
+      targets: ${{ steps.plan.outputs.targets }}
     env:
       PACKAGES: ${{ inputs.packages }}
       EXECUTE: ${{ !inputs.dry_run }}
@@ -122,10 +123,11 @@ jobs:
       # Starting another workflow with workflow_dispatch.
       actions: write
     env:
-      PACKAGES: ${{ inputs.packages }}
       EXECUTE: ${{ !inputs.dry_run }}
       MAVEN_AUTO_PUBLISH: ${{ inputs.maven_auto_publish }}
       LANGUAGE: ${{ matrix.language }}
+      # Only the versions preflight found missing from this registry, not every selected package.
+      TARGETS: ${{ fromJSON(needs.preflight.outputs.targets)[matrix.language] }}
 
     steps:
       - name: Check out repository
@@ -147,7 +149,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          args=(--language "$LANGUAGE" --packages "$PACKAGES" --ref main)
+          args=(--language "$LANGUAGE" --targets "$TARGETS" --ref main)
           if [[ "$EXECUTE" == true ]]; then
             args+=(--execute)
           fi
