@@ -46,7 +46,8 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: aws/api-models-aws
-          path: ${{ runner.temp }}/api-models-aws
+          # checkout only writes inside the workspace; this folder is not part of the extensions tree.
+          path: api-models-aws
           fetch-depth: 0
           filter: blob:none
           sparse-checkout: models/s3
@@ -67,7 +68,7 @@ jobs:
         id: s3
         run: |
           python tooling/common/watch_aws_operations.py --config catalog/aws/s3/aws-model.yaml \
-            --models-root "$RUNNER_TEMP/api-models-aws" --output "$RUNNER_TEMP/s3.md"
+            --models-root api-models-aws --output "$RUNNER_TEMP/s3.md"
           cat "$RUNNER_TEMP/s3.md" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Open, update or close the issue
