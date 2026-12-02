@@ -25,7 +25,7 @@ edit (see [EXTENSION_RELEASES.md](EXTENSION_RELEASES.md)).
 | --- | --- |
 | [`catalog/`](catalog/) | Every extension definition, as `<namespace>/<name>/` with immutable releases under `releases/<version>/` |
 | [`bindings/`](bindings/) | Generated language declaration packages (Go, Java, Python, TypeScript), written by CI, never by hand |
-| [`tooling/`](tooling/) | Maintenance automation: shared checks and helpers (`common/`), binding generation and publication (`extension-bindings/`), the Smithy compiler (`smithy-runtime-conditions/`) |
+| [`tooling/`](tooling/) | Maintenance automation: shared checks and helpers (`common/`), binding generation and publication (`extension-bindings/`) |
 | [`docs/`](docs/) | How-to guides: Go bindings, local validation |
 
 ## Extensions
@@ -43,7 +43,7 @@ extension; all older releases remain in the tree, immutable:
 | CQL Keyspace | `https://runtimeconditions.io/extensions/rc/cql/0.1.0/runtimeconditions.extension.yaml` | [`catalog/rc/cql/`](catalog/rc/cql/) |
 | Source Control | `https://runtimeconditions.io/extensions/source-control/0.1.0/runtimeconditions.extension.yaml` | [`catalog/rc/source-control/`](catalog/rc/source-control/) |
 | File System | `https://runtimeconditions.io/extensions/rc/file-system/0.2.0/runtimeconditions.extension.yaml` | [`catalog/rc/file-system/`](catalog/rc/file-system/) |
-| Amazon S3 | `https://runtimeconditions.io/extensions/aws/s3/0.2.0/runtimeconditions.extension.yaml` | [`catalog/aws/s3/`](catalog/aws/s3/) |
+| Amazon S3 | `https://runtimeconditions.io/extensions/aws/s3/0.3.0/runtimeconditions.extension.yaml` | [`catalog/aws/s3/`](catalog/aws/s3/) |
 | Amazon SQS | `https://runtimeconditions.io/extensions/aws/sqs/0.2.0/runtimeconditions.extension.yaml` | [`catalog/aws/sqs/`](catalog/aws/sqs/) |
 | AWS Secrets Manager | `https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml` | [`catalog/aws/secrets-manager/`](catalog/aws/secrets-manager/) |
 | Kubernetes API | `https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml` | [`catalog/kubernetes/api/`](catalog/kubernetes/api/) |

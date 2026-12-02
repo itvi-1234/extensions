@@ -23,7 +23,6 @@ The fallback inventory MUST contain service facts only. It does not contain Runt
 
 Current examples intentionally use different source kinds:
 
-- Amazon S3 references AWS's public Smithy model directly.
 - Kubernetes references the authoritative Kubernetes OpenAPI document directly.
 - NATS references a Service Operations Inventory because this experiment has not identified an adequate single upstream machine-readable operation model.
 
