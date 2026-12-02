@@ -41,7 +41,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install prerequisites
-        run: python -m pip install --disable-pip-version-check -r tooling/smithy-runtime-conditions/requirements.txt
+        run: python -m pip install --disable-pip-version-check -r tooling/common/requirements.txt
 
       - name: Report dependents that will be released after merge
         run: |
@@ -78,7 +78,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install prerequisites
-        run: python -m pip install --disable-pip-version-check -r tooling/smithy-runtime-conditions/requirements.txt
+        run: python -m pip install --disable-pip-version-check -r tooling/common/requirements.txt
 
       - name: Write the next release of each stale dependent
         id: write

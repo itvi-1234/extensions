@@ -1,0 +1,8 @@
+# The AWS model this hand-written extension follows. A daily check
+# (.github/workflows/aws-model-watch.yml) compares the operations in this model
+# with the operations in the newest release under releases/, and opens an issue
+# when AWS adds or removes one.
+repository: aws/api-models-aws
+path: models/s3/service/2006-03-01/s3-2006-03-01.json
+serviceShape: com.amazonaws.s3#AmazonS3
+kind: aws.s3

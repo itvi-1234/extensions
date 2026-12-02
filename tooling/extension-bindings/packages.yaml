@@ -4,20 +4,20 @@ kind: RuntimeConditionsPackageCatalog
 repositoryUrl: https://github.com/runtimeconditions/extensions
 packages:
   aws-s3:
-    rootExtension: https://runtimeconditions.io/extensions/aws/s3/0.2.0/runtimeconditions.extension.yaml
+    rootExtension: https://runtimeconditions.io/extensions/aws/s3/0.3.0/runtimeconditions.extension.yaml
     coreProfileSchemaVersion: 0.4.0
     languages:
       go:
         coordinate: runtimeconditions.io/x/aws/s3
         name: s3
-        version: 0.2.1
+        version: 0.3.0
         sourceDirectory: bindings/aws-s3/go
         languageVersion: 1.25.0
         publicationMode: github-tag
       python:
         coordinate: runtimeconditions-aws-s3
         name: runtimeconditions_aws_s3
-        version: 0.2.0
+        version: 0.3.0
         sourceDirectory: bindings/aws-s3/python
         languageVersion: 3.12.10
         publicationMode: registry
@@ -25,7 +25,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/aws-s3'
         name: '@runtimeconditions/aws-s3'
-        version: 0.2.0
+        version: 0.3.0
         sourceDirectory: bindings/aws-s3/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -33,7 +33,7 @@ packages:
       java:
         coordinate: io.runtimeconditions.bindings:runtimeconditions-aws-s3
         name: io.runtimeconditions.bindings.awss3
-        version: 0.1.0
+        version: 0.2.0
         sourceDirectory: bindings/aws-s3/java
         languageVersion: 21.0.12
         publicationMode: registry
