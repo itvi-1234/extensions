@@ -27,11 +27,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
+from typing import Callable, TypeVar
 
 import yaml
 
@@ -69,6 +71,21 @@ class Finding:
     state: str
 
 
+# Registries answered 48 lookups at a time without throttling in a test, so
+# lookups start 16 at a time per registry. The ones a registry throttles, or
+# that fail on the network, are tried again 8 at a time, then one by one.
+WORKER_STEPS = (16, 8, 1)
+STEP_PAUSE_SECONDS = 5
+RETRY_CODES = {429, 500, 502, 503, 504}
+
+T = TypeVar("T")
+R = TypeVar("R")
+
+
+class Throttled(OSError):
+    """A registry answered too many requests or failed for a moment; asking again later can work."""
+
+
 def fetch(url: str) -> bytes | None:
     """The body of a public URL, or None when it does not exist."""
     try:
@@ -77,7 +94,44 @@ def fetch(url: str) -> bytes | None:
     except urllib.error.HTTPError as error:
         if error.code == 404:
             return None
+        if error.code in RETRY_CODES:
+            raise Throttled(f"{url}: HTTP {error.code}") from error
         raise
+    except (urllib.error.URLError, TimeoutError) as error:
+        raise Throttled(f"{url}: {error}") from error
+
+
+def gather(items: list[T], work: Callable[[T], R]) -> list[R]:
+    """work(item) for every item, in order. Each round runs fewer at a time than the one before (WORKER_STEPS),
+    and only for the items the last round could not finish because a registry throttled or failed for a moment."""
+    results: dict[int, R] = {}
+    pending = list(range(len(items)))
+    error: Throttled | None = None
+    for step, workers in enumerate(WORKER_STEPS):
+        if not pending:
+            break
+        if step:
+            time.sleep(STEP_PAUSE_SECONDS)
+
+        def attempt(index: int) -> tuple[int, R | None, Throttled | None]:
+            try:
+                return index, work(items[index]), None
+            except Throttled as failure:
+                return index, None, failure
+
+        with ThreadPoolExecutor(workers) as pool:
+            outcomes = list(pool.map(attempt, pending))
+        pending = []
+        for index, value, failure in outcomes:
+            if failure is None:
+                results[index] = value  # type: ignore[assignment]
+            else:
+                pending.append(index)
+                error = failure
+    if pending:
+        assert error is not None
+        raise error
+    return [results[index] for index in range(len(items))]
 
 
 def packages(root: Path, base: str, head: str) -> list[Package]:
@@ -117,10 +171,10 @@ def pypi_state(package: Package, get: Fetch) -> str:
 
 
 def inspect(found: list[Package], get: Fetch = fetch) -> list[Finding]:
-    return [
-        Finding(package, npm_state(package, get) if package.language == "typescript" else pypi_state(package, get))
-        for package in found
-    ]
+    def state(package: Package) -> Finding:
+        return Finding(package, npm_state(package, get) if package.language == "typescript" else pypi_state(package, get))
+
+    return gather(found, state)
 
 
 def trust_command(names: list[str]) -> str:

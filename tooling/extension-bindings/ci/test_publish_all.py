@@ -54,10 +54,42 @@ class PlanTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "unknown package nope"):
             script.selected_keys(CATALOG, "nope")
 
-    def test_each_child_workflow_gets_its_own_language_targets(self) -> None:
-        chosen = script.packages(CATALOG, ["common", "env"], ["python"])
-        self.assertEqual(script.child_targets(["common", "env"], False, "python", chosen), "common:python,env:python")
-        self.assertEqual(script.child_targets(["common", "env"], True, "python", chosen), "all")
+    def test_each_child_workflow_gets_only_the_versions_its_registry_lacks(self) -> None:
+        chosen = script.packages(CATALOG, ["common", "env"], ["python", "typescript"])
+        status = {"common": script.PUBLISHED, "env": script.NEW_VERSION}
+        findings = [script.Finding(item, status[item.key]) for item in chosen]
+        self.assertEqual(script.child_targets(findings, "python"), "env:python")
+        self.assertEqual(script.child_targets(findings, "typescript"), "env:typescript")
+        self.assertEqual(script.child_targets(findings, "java"), "")
+
+    def test_a_child_workflow_never_gets_an_empty_targets_input(self) -> None:
+        self.assertEqual(script.checked_targets("common:java,env:java", "java"), "common:java,env:java")
+        for bad in ("", "all", "common:go", "common:java,"):
+            with self.subTest(bad=bad), self.assertRaisesRegex(ValueError, "no java targets"):
+                script.checked_targets(bad, "java")
+
+    def test_lookups_run_in_parallel_and_keep_their_order(self) -> None:
+        chosen = script.packages(CATALOG, ["common", "env"], ["go", "python", "typescript", "java"])
+        seen = []
+
+        def lookup(item):
+            seen.append(item)
+            return {item.version} if item.key == "common" else None
+
+        answers = script.look_up(chosen, lookup)
+        self.assertEqual(sorted(seen, key=chosen.index), chosen)
+        self.assertEqual(answers, [{item.version} if item.key == "common" else None for item in chosen])
+
+    def test_go_versions_come_from_one_tag_listing(self) -> None:
+        tags = [
+            "refs/tags/bindings/common/go/v0.4.0",
+            "refs/tags/bindings/common/go/v0.4.0^{}",
+            "refs/tags/bindings/common-extra/go/v9.0.0",
+            "refs/tags/bindings/env/python/v1.0.0",
+        ]
+        common = script.Package("common", "go", "example.com/x/common", "0.4.0")
+        self.assertEqual(script.go_versions(common, tags), {"0.4.0"})
+        self.assertIsNone(script.go_versions(script.Package("env", "go", "example.com/x/env", "0.1.0"), tags))
 
     def test_published_new_and_first_release_versions_are_told_apart(self) -> None:
         go, python, typescript, java = script.packages(CATALOG, ["common"], list(script.LANGUAGES))

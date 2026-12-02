@@ -219,6 +219,41 @@ class NpmPublicationTests(RepoTestCase):
         ):
             script.publish(self.root, self.targets, True)
 
+    def test_a_version_another_run_published_meanwhile_is_skipped(self) -> None:
+        def run(command, cwd, **options):
+            if command[:2] == ["npm", "publish"] and str(cwd).endswith("@example/addon"):
+                raise script.subprocess.CalledProcessError(1, command)
+            return SimpleNamespace(stdout="11.15.0\n")
+
+        # Not on npm when the run looked, there when npm refused the upload.
+        answers = {"@example/addon": iter([False, True]), "@example/owner": iter([False])}
+        summaries = []
+        with patch.object(script, "run", side_effect=run) as runner, patch.object(
+            script, "already_published", side_effect=lambda name, version: next(answers[name])
+        ), patch.object(script, "npm_status", return_value="published"), patch.object(
+            script, "summarize", side_effect=summaries.append
+        ):
+            script.publish(self.root, self.targets, True)
+        self.assertIn("@example/addon@0.1.0 was published by another run meanwhile; skipped.", summaries)
+        publishes = [call for call in runner.call_args_list if call.args[0][:2] == ["npm", "publish"]]
+        self.assertEqual(len(publishes), 2, "the next package is still published")
+
+    def test_a_first_release_staged_by_another_run_meanwhile_is_skipped(self) -> None:
+        def run(command, cwd, **options):
+            if command[:3] == ["npm", "stage", "publish"]:
+                raise script.subprocess.CalledProcessError(1, command)
+            return SimpleNamespace(stdout="11.15.0\n")
+
+        statuses = {"@example/addon": iter(["missing", "staged"]), "@example/owner": iter(["published"])}
+        summaries = []
+        with patch.object(script, "run", side_effect=run), patch.object(
+            script, "already_published", return_value=False
+        ), patch.object(script, "npm_status", side_effect=lambda name: next(statuses[name])), patch.object(
+            script, "summarize", side_effect=summaries.append
+        ), patch.dict("os.environ", {"NPM_STAGE_TOKEN": "stage-token"}):
+            script.publish(self.root, self.targets, True)
+        self.assertIn("@example/addon was staged or published by another run meanwhile; skipped.", summaries)
+
     def test_npm_status_reads_the_registry(self) -> None:
         def view(stdout="", stderr="", code=0):
             return SimpleNamespace(returncode=code, stdout=stdout, stderr=stderr)

@@ -83,3 +83,7 @@ jobs:
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist/
+          # The build skips versions PyPI lists, but a run started right after another one
+          # can still rebuild a file PyPI just received. PyPI never takes a filename twice,
+          # so that file is skipped instead of failing the run.
+          skip-existing: true

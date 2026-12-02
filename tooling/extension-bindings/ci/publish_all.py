@@ -29,12 +29,13 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
-import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -104,23 +105,20 @@ def packages(catalog: dict, keys: list[str], languages: list[str]) -> list[Packa
     return result
 
 
-def child_targets(keys: list[str], every: bool, language: str, chosen: list[Package]) -> str:
-    """The targets input of one language's publish workflow."""
-    if every:
-        return "all"
-    return ",".join(f"{item.key}:{language}" for item in chosen if item.language == language)
+def child_targets(findings: list[Finding], language: str) -> str:
+    """The targets input of one language's publish workflow: only the versions its registry does not have yet,
+    so a release of one package does not build every package."""
+    return ",".join(
+        f"{item.package.key}:{language}"
+        for item in findings
+        if item.package.language == language and item.status != PUBLISHED
+    )
 
 
 # Registry lookups. Each returns the versions a registry lists for a package, or
 # None when the package does not exist there yet.
 def _get(url: str) -> bytes | None:
-    try:
-        with urllib.request.urlopen(url, timeout=30) as response:
-            return response.read()
-    except urllib.error.HTTPError as error:
-        if error.code == 404:
-            return None
-        raise
+    return publish_setup.fetch(url)
 
 
 def npm_versions(package: Package) -> set[str] | None:
@@ -141,14 +139,36 @@ def maven_versions(package: Package) -> set[str] | None:
     return {(item.text or "").strip() for item in ET.fromstring(body).findall("./versioning/versions/version")}
 
 
-def go_versions(package: Package, root: Path) -> set[str] | None:
-    prefix = f"refs/tags/bindings/{package.key}/go/v"
+def go_tags(root: Path) -> list[str]:
+    """Every binding tag on the remote, read once for all Go packages."""
     output = subprocess.run(
-        ["git", "ls-remote", "--tags", "origin", prefix + "*"],
+        ["git", "ls-remote", "--tags", "origin", "refs/tags/bindings/*"],
         cwd=root, check=True, capture_output=True, text=True,
     ).stdout
-    versions = {line.split()[1][len(prefix):].removesuffix("^{}") for line in output.splitlines() if line.strip()}
+    return [line.split()[1] for line in output.splitlines() if line.strip()]
+
+
+def go_versions(package: Package, tags: list[str]) -> set[str] | None:
+    prefix = f"refs/tags/bindings/{package.key}/go/v"
+    versions = {tag[len(prefix):].removesuffix("^{}") for tag in tags if tag.startswith(prefix)}
     return versions or None
+
+
+def look_up(chosen: list[Package], lookup: Callable[[Package], set[str] | None]) -> list[set[str] | None]:
+    """Every package's registry versions, in the order given. Registries are asked side by side, each 16 at a
+    time, then 8, then one by one for what a registry throttled (publish_setup.gather)."""
+    by_language: dict[str, list[Package]] = {}
+    for item in chosen:
+        by_language.setdefault(item.language, []).append(item)
+
+    def one_registry(items: list[Package]) -> dict[Package, set[str] | None]:
+        return dict(zip(items, publish_setup.gather(items, lookup)))
+
+    answers: dict[Package, set[str] | None] = {}
+    with ThreadPoolExecutor(max(len(by_language), 1)) as pool:
+        for part in pool.map(one_registry, by_language.values()):
+            answers.update(part)
+    return [answers[item] for item in chosen]
 
 
 def inspect(package: Package, versions: set[str] | None, execute: bool) -> Finding:
@@ -186,10 +206,11 @@ def preflight(
     languages = selected_languages(languages_text)
     chosen = packages(catalog, keys, languages)
     if lookup is None:
-        lookups = {"go": lambda item: go_versions(item, root), "python": pypi_versions,
+        tags = go_tags(root) if "go" in languages else []
+        lookups = {"go": lambda item: go_versions(item, tags), "python": pypi_versions,
                    "typescript": npm_versions, "java": maven_versions}
         lookup = lambda item: lookups[item.language](item)  # noqa: E731
-    findings = [inspect(item, lookup(item), execute) for item in chosen]
+    findings = [inspect(item, versions, execute) for item, versions in zip(chosen, look_up(chosen, lookup))]
     pending = [language for language in languages
                if any(item.package.language == language and item.status != PUBLISHED for item in findings)]
     return findings, pending, any(item.blocking for item in findings)
@@ -217,6 +238,14 @@ def setup_stop(card: str | None, execute: bool, setup_done: bool) -> str | None:
         "⛔ This run stopped before publishing anything, because the packages above need registry setup first. "
         "Do the steps in the card, then run this workflow again with the same packages and **setup_done** ticked."
     )
+
+
+def checked_targets(targets: str, language: str) -> str:
+    """The targets preflight gave one language. An empty input means every package to the child workflows, so an
+    empty or malformed one stops the run instead of being sent."""
+    if not re.fullmatch(rf"[a-z0-9-]+:{language}(,[a-z0-9-]+:{language})*", targets):
+        raise ValueError(f"no {language} targets from preflight: {targets!r}")
+    return targets
 
 
 def report(findings: list[Finding], execute: bool) -> str:
@@ -299,7 +328,7 @@ def main() -> None:
     start = commands.add_parser("dispatch", help="run one language's publish workflow and wait for it")
     start.add_argument("--root", type=Path, default=Path.cwd())
     start.add_argument("--language", required=True, choices=list(WORKFLOWS))
-    start.add_argument("--packages", default="all")
+    start.add_argument("--targets", required=True, help="this language's targets, from the preflight output")
     start.add_argument("--ref", default="main")
     start.add_argument("--execute", action="store_true")
     start.add_argument("--maven-auto-publish", action="store_true")
@@ -323,15 +352,12 @@ def main() -> None:
             summarize(report(findings, args.execute))
             if blocked:
                 summarize("⛔ A real run cannot publish these first releases. Nothing was published.")
-            write_outputs(languages=json.dumps(pending), blocked=str(blocked).lower())
+            targets = {language: child_targets(findings, language) for language in pending}
+            write_outputs(languages=json.dumps(pending), targets=json.dumps(targets), blocked=str(blocked).lower())
             if blocked:
                 sys.exit(1)
             return
-        catalog = yaml.safe_load((root / TOOLING / "packages.yaml").read_text(encoding="utf-8"))
-        keys = selected_keys(catalog, args.packages)
-        every = args.packages.strip() in ("", "all")
-        targets = child_targets(keys, every, args.language, packages(catalog, keys, [args.language]))
-        inputs = {"targets": targets, "dry_run": "false" if args.execute else "true"}
+        inputs = {"targets": checked_targets(args.targets, args.language), "dry_run": "false" if args.execute else "true"}
         if args.language == "java":
             inputs["auto_publish"] = "true" if args.maven_auto_publish else "false"
         token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN", "")

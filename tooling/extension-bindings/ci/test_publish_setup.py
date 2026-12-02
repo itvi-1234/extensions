@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import unittest
+import unittest.mock
 
 import publish_setup as script
 from publish_setup import Package
@@ -70,6 +71,61 @@ class PypiStateTests(unittest.TestCase):
     def test_an_existing_project_already_has_its_publisher(self) -> None:
         self.assertEqual(self.state(["0.1.0"]), script.READY)
         self.assertEqual(self.state(["0.1.0", "0.2.0"]), script.PUBLISHED)
+
+
+class FetchTests(unittest.TestCase):
+    def test_throttling_and_network_failures_can_be_retried_and_missing_is_none(self) -> None:
+        def http(code: int):
+            return script.urllib.error.HTTPError("https://example.invalid", code, "", None, None)
+
+        for failure in (http(429), http(503), script.urllib.error.URLError("timed out")):
+            with self.subTest(failure=failure), unittest.mock.patch.object(
+                script.urllib.request, "urlopen", side_effect=failure
+            ), self.assertRaises(script.Throttled):
+                script.fetch("https://example.invalid")
+        with unittest.mock.patch.object(script.urllib.request, "urlopen", side_effect=http(404)):
+            self.assertIsNone(script.fetch("https://example.invalid"))
+        with unittest.mock.patch.object(script.urllib.request, "urlopen", side_effect=http(403)), \
+                self.assertRaises(script.urllib.error.HTTPError) as raised:
+            script.fetch("https://example.invalid")
+        self.assertNotIsInstance(raised.exception, script.Throttled)
+
+
+class GatherTests(unittest.TestCase):
+    def run_rounds(self, fails: dict[int, int]) -> tuple[list[int], list[int]]:
+        """fails maps an item to how many times it is throttled before it works."""
+        left = dict(fails)
+        workers_seen = []
+        real_pool = script.ThreadPoolExecutor
+
+        def pool(workers):
+            workers_seen.append(workers)
+            return real_pool(workers)
+
+        def work(item: int) -> int:
+            if left.get(item, 0) > 0:
+                left[item] -= 1
+                raise script.Throttled(f"item {item}")
+            return item * 10
+
+        with unittest.mock.patch.object(script, "ThreadPoolExecutor", side_effect=pool), \
+                unittest.mock.patch.object(script.time, "sleep"):
+            results = script.gather(list(range(20)), work)
+        return results, workers_seen
+
+    def test_all_at_16_when_nothing_is_throttled(self) -> None:
+        results, rounds = self.run_rounds({})
+        self.assertEqual(results, [item * 10 for item in range(20)])
+        self.assertEqual(rounds, [16])
+
+    def test_throttled_items_go_again_8_at_a_time_then_one_by_one(self) -> None:
+        results, rounds = self.run_rounds({3: 1, 7: 2})
+        self.assertEqual(results, [item * 10 for item in range(20)])
+        self.assertEqual(rounds, [16, 8, 1])
+
+    def test_it_gives_up_after_the_one_by_one_round(self) -> None:
+        with self.assertRaisesRegex(script.Throttled, "item 5"):
+            self.run_rounds({5: 3})
 
 
 class CardTests(unittest.TestCase):
