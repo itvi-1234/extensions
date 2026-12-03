@@ -1,0 +1,323 @@
+apiVersion: runtimeconditions.io/v1alpha1
+kind: RuntimeConditionsExtensionDefinition
+metadata:
+  id: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+  version: 0.2.0
+  description: |-
+    Use this extension when your workload talks to the Kubernetes API, for example to read a ConfigMap,
+    watch Pods or create Jobs.
+
+    Each operation says what the workload does, on which resource, and where:
+
+    - verb: what it does, such as get, list, watch, create, update, patch or delete.
+    - apiGroup and apiVersion: which API the resource belongs to, such as "" and v1 for core resources, or apps
+      and v1 for Deployments.
+    - resource: the resource name in plural and lower case, as in the API URL, such as pods or configmaps.
+    - scope: namespaced (one namespace), all_namespaces (every namespace at once) or cluster (a resource that
+      belongs to the whole cluster, such as nodes).
+
+    The platform turns these operations into the right Kubernetes permissions (RBAC) for the workload.
+
+    Custom resources (CRDs) work the same way: give their group, version and plural name. The extension does not
+    keep a fixed list of resources, so it also covers new Kubernetes versions and resources from operators.
+
+    Two less common forms are also allowed:
+
+    - connect, for operations that open a connection to a resource, such as exec, attach, port-forward or proxy.
+      These also need the HTTP method.
+    - path and method, for API paths that are not resources, such as /healthz or /version.
+spec:
+  kinds:
+  - name: kubernetes.api
+    description: |-
+      Your workload calls the Kubernetes API, with the operations listed in the Condition.
+
+      Example: an app that reads its settings from a ConfigMap in its own namespace.
+
+      ```condition
+      kind: kubernetes.api
+      interface:
+        type: api
+        operations:
+          - verb: get
+            apiGroup: ""
+            apiVersion: v1
+            resource: configmaps
+            scope: namespaced
+      ```
+  interfaceTypes:
+  - name: api
+    targetKind: kubernetes.api
+    description: |-
+      Your workload uses the Kubernetes API of the cluster it runs in.
+
+      Example: a controller that watches Deployments in every namespace and updates their status.
+
+      ```condition
+      kind: kubernetes.api
+      interface:
+        type: api
+        operations:
+          - verb: list
+            apiGroup: apps
+            apiVersion: v1
+            resource: deployments
+            scope: all_namespaces
+          - verb: watch
+            apiGroup: apps
+            apiVersion: v1
+            resource: deployments
+            scope: all_namespaces
+          - verb: update
+            apiGroup: apps
+            apiVersion: v1
+            resource: deployments
+            subresource: status
+            scope: namespaced
+      ```
+
+      Example: a debugging tool that runs a command inside a Pod, and checks that the API server is healthy.
+
+      ```condition
+      kind: kubernetes.api
+      interface:
+        type: api
+        operations:
+          - verb: connect
+            method: post
+            apiGroup: ""
+            apiVersion: v1
+            resource: pods
+            subresource: exec
+            scope: namespaced
+          - path: /healthz
+            method: get
+      ```
+  interfaceFields:
+  - name: operations
+    targetKind: kubernetes.api
+    targetType: api
+    description: The Kubernetes API operations that your workload calls. List each one once. The platform works
+      out the permissions (RBAC) that they need.
+  fieldValues:
+  - field: interface.operations[].verb
+    targetKind: kubernetes.api
+    targetType: api
+    values:
+    - connect
+    - create
+    - delete
+    - deletecollection
+    - get
+    - list
+    - patch
+    - update
+    - watch
+    valueDescriptions:
+      connect: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
+      create: Create a new object.
+      delete: Delete one object.
+      deletecollection: Delete many objects in one call.
+      get: Read one object.
+      list: Read all objects of the resource.
+      patch: Change part of an object.
+      update: Replace an object with a new version.
+      watch: Follow changes to objects as they happen.
+  - field: interface.operations[].scope
+    targetKind: kubernetes.api
+    targetType: api
+    values:
+    - all_namespaces
+    - cluster
+    - namespaced
+    valueDescriptions:
+      all_namespaces: Across every namespace at once, for example listing all Pods in the cluster.
+      cluster: A resource that belongs to the whole cluster, not to a namespace, such as nodes or namespaces.
+      namespaced: Inside one namespace.
+  - field: interface.operations[].method
+    targetKind: kubernetes.api
+    targetType: api
+    values:
+    - delete
+    - get
+    - head
+    - options
+    - patch
+    - post
+    - put
+    - trace
+    valueDescriptions:
+      delete: The HTTP DELETE method.
+      get: The HTTP GET method.
+      head: The HTTP HEAD method.
+      options: The HTTP OPTIONS method.
+      patch: The HTTP PATCH method.
+      post: The HTTP POST method.
+      put: The HTTP PUT method.
+      trace: The HTTP TRACE method.
+  schemas:
+  - id: kubernetes-api-interface
+    appliesToKind: kubernetes.api
+    appliesToInterfaceType: api
+    description: Checks a Kubernetes API Condition.
+    schema:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      required:
+      - kind
+      - interface
+      properties:
+        kind:
+          const: kubernetes.api
+          description: Always kubernetes.api for this extension.
+        interface:
+          type: object
+          required:
+          - type
+          - operations
+          properties:
+            type:
+              const: api
+              description: Always api for this interface type.
+            operations:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                oneOf:
+                - type: object
+                  required:
+                  - verb
+                  - apiGroup
+                  - apiVersion
+                  - resource
+                  - scope
+                  properties:
+                    verb:
+                      enum:
+                      - create
+                      - delete
+                      - deletecollection
+                      - get
+                      - list
+                      - patch
+                      - update
+                      - watch
+                      description: 'What the workload does: get, list, watch, create, update, patch, delete or deletecollection.'
+                    apiGroup:
+                      type: string
+                      maxLength: 253
+                      pattern: ^(?:|[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?)$
+                      description: The API group of the resource. Use "" (an empty string) for core resources such
+                        as pods, configmaps and secrets, or a group such as apps, batch or a custom resource group.
+                    apiVersion:
+                      type: string
+                      maxLength: 63
+                      pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                      description: The API version of the resource, such as v1 or v1beta1.
+                    resource:
+                      type: string
+                      maxLength: 63
+                      pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                      description: The resource name in plural and lower case, as in the API URL, such as pods,
+                        deployments or configmaps. Custom resources are allowed.
+                    scope:
+                      enum:
+                      - all_namespaces
+                      - cluster
+                      - namespaced
+                      description: 'Where the workload works: namespaced (one namespace), all_namespaces (every
+                        namespace at once) or cluster (a resource of the whole cluster).'
+                    subresource:
+                      type: string
+                      maxLength: 63
+                      pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                      description: Optional. A part of the resource that has its own API, such as status, scale,
+                        log or exec.
+                  additionalProperties: false
+                  description: 'A resource operation: a verb on a resource, in a namespace or in the whole cluster.'
+                - type: object
+                  required:
+                  - verb
+                  - method
+                  - apiGroup
+                  - apiVersion
+                  - resource
+                  - scope
+                  properties:
+                    verb:
+                      const: connect
+                      description: Open a connection to a resource, such as exec, attach, port-forward or proxy.
+                        Also give method.
+                    method:
+                      enum:
+                      - delete
+                      - get
+                      - head
+                      - options
+                      - patch
+                      - post
+                      - put
+                      - trace
+                      description: The HTTP method of the request, in lower case, such as get or post.
+                    apiGroup:
+                      type: string
+                      maxLength: 253
+                      pattern: ^(?:|[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?)$
+                      description: The API group of the resource. Use "" (an empty string) for core resources such
+                        as pods, configmaps and secrets, or a group such as apps, batch or a custom resource group.
+                    apiVersion:
+                      type: string
+                      maxLength: 63
+                      pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                      description: The API version of the resource, such as v1 or v1beta1.
+                    resource:
+                      type: string
+                      maxLength: 63
+                      pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                      description: The resource name in plural and lower case, as in the API URL, such as pods,
+                        deployments or configmaps. Custom resources are allowed.
+                    scope:
+                      enum:
+                      - all_namespaces
+                      - cluster
+                      - namespaced
+                      description: 'Where the workload works: namespaced (one namespace), all_namespaces (every
+                        namespace at once) or cluster (a resource of the whole cluster).'
+                    subresource:
+                      type: string
+                      maxLength: 63
+                      pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                      description: Optional. A part of the resource that has its own API, such as status, scale,
+                        log or exec.
+                  additionalProperties: false
+                  description: 'A connect operation: open a connection to a resource, such as exec into a Pod.'
+                - type: object
+                  required:
+                  - path
+                  - method
+                  properties:
+                    path:
+                      type: string
+                      minLength: 1
+                      pattern: ^/
+                      description: An API path that is not a resource, starting with /, such as /healthz, /version
+                        or /apis.
+                    method:
+                      enum:
+                      - delete
+                      - get
+                      - head
+                      - options
+                      - patch
+                      - post
+                      - put
+                      - trace
+                      description: The HTTP method of the request, in lower case, such as get or post.
+                  additionalProperties: false
+                  description: A request to an API path that is not a resource, such as /healthz.
+              description: The Kubernetes API operations that your workload calls. List each one once. The platform
+                works out the permissions (RBAC) that they need.
+          additionalProperties: false
+          description: What your workload needs from the Kubernetes API.
+      description: 'A Condition for the Kubernetes API: the API operations that your workload calls.'

@@ -20,11 +20,15 @@ An extension release pins the exact releases it depends on. When an extension ge
 
 `tooling/common/downstream_releases.py` finds such dependents and writes their next releases (`0.2.0` becomes `0.3.0`, `v1alpha3` becomes `v1alpha4`), repeating until no dependent is left behind. The **Release downstream extensions** workflow reports them on pull requests and, after a merge to `main`, opens a pull request with the new releases for review.
 
-## Authoritative provenance
+## How releases are written
 
-Generated provider extensions record the authoritative model repository, the exact commit that last changed the selected service model, the model path, the model SHA-256 digest, the Smithy service shape, and the service version. Unrelated commits elsewhere in an upstream model repository do not create extension releases.
+Every extension release in this catalog is written by hand, as a YAML file under `releases/<version>/`.
+When a provider publishes a machine-readable API model, such as AWS's Smithy models or the Kubernetes
+OpenAPI document, maintainers read it while writing the release, but nothing is generated from it.
 
-The upstream model revision is provenance, not the extension version. Many model revisions may produce no Runtime Conditions semantic change, while one extension release may support many SDK languages and versions.
+For AWS extensions, the daily **Watch AWS models for new operations** workflow compares the operations in
+the AWS model with the newest release and opens an issue when AWS adds or removes one. The upstream model
+revision is a reference, not the extension version: many model changes need no new release.
 
 ## One extension to many SDK mappings
 
@@ -34,18 +38,10 @@ An SDK mapping can use a subset of operations defined by its target extension. T
 
 Ordinary package dependency resolution selects compatible SDK packages. Each installed package supplies metadata for the behavior it owns, and recursive mapping validation verifies the selected graph. No handwritten Cartesian compatibility matrix is maintained.
 
-## Maintenance classifications
-
-- `automatic`: the authoritative model or fallback inventory, reviewed Service Operations Semantic Bridge, generated extension, service mapping, SDK surfaces, and package proof remain aligned.
-- `extension-review-required`: authoritative API semantics cannot be represented safely by the selected extension release.
-- `sdk-review-required`: the extension remains sufficient, but a language-specific SDK surface, wrapper, dependency, or package integration changed.
-- `invalid`: the automation failed or received unsupported input before semantic ownership could be classified safely.
-
-Extension and SDK review events are measured separately so extension-author burden is not attributed to SDK maintainers and automation defects are not attributed to either group.
-
 ## Human review surface
 
-Humans review semantic bridge changes, added or removed operations, resource classifications, identity paths, roles, cross-service dependencies, representative profile changes, and adapter-facing impact. Generated extension YAML, language-neutral mappings, and language-specific SDK mappings are machine output and are not line-by-line review surfaces.
+Humans review the extension YAML itself: added or removed operations, fields and allowed values, their
+descriptions and examples, dependencies, and what changes for adapters.
 
 ## HTTPS catalog lookup
 

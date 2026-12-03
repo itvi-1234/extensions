@@ -31,11 +31,6 @@ go -C tooling/extension-bindings/emitters/go test ./...
 npm --prefix tooling/extension-bindings/emitters/typescript test
 ```
 
-The NATS tests read the sibling checkout
-`../service-operations-inventories`; clone
-`runtimeconditions/service-operations-inventories` next to this repository before
-running `pytest catalog/nats/service/tests`.
-
 ## Pull requests
 
 - Keep one change per pull request, with a short title written as an imperative
