@@ -1,10 +1,11 @@
 apiVersion: runtimeconditions.io/file-manifest/v1alpha1
 kind: RuntimeConditionsFileManifest
 files:
-    package.json: 06ccb00124768c994c356cbefa64d4b3291a7122ff86216b22e09cacf8fc842c
-    runtimeconditions/runtimeconditions.binding-model.yaml: f84e8f1288894308a0d5f5ba10232b88c7e206ea9b3d8495c8c6464f7147c8db
-    runtimeconditions/runtimeconditions.bindings.yaml: 4296ca750364c5d8130655ac5c630051dc14d65c9a8427e3f38b0859b7e4add6
-    runtimeconditions/runtimeconditions.extension.yaml: ebbd6dcd866cbb65dd5ca7114f3872e66c12c6f6a0ef7cdd9e4e847cb4ca71d4
-    src/bindings.ts: d538bdfe68e9ca88985df63fed66dac37e372995928fcb3ec10e845d6a483d23
-    src/index.ts: 477fd877241d08b9053f7e11a7dbaf1b8ca78757a5968ab385b87c84bab71634
-    tsconfig.json: 01a2e8ba4545f4610e23787df8d5eb6c9b7f68329a97d3812c83a2ddfe3e21ff
+    README.md: eecb1e04603a4a58f39ae413d0a3f14e58aace49106637d639c237343636eec8
+    package.json: 65af2d688cafb1433467afac5b54d5ba1e0b8ce8fba959d2a372dcb0b7b3e07c
+    runtimeconditions/runtimeconditions.binding-model.yaml: d033b662d5915c37fdbb4b12299a8e41a233fca2c8cd5f29a9cf393e2d516804
+    runtimeconditions/runtimeconditions.bindings.yaml: 67137e5a48ff5a80873e924ff31163863f4af32f95326b331ae80e0ed2b5d2fc
+    runtimeconditions/runtimeconditions.extension.yaml: b53801bb40ba8ea14e347944784edbc6bd08a769f2100842382a3c93d6c3d5b9
+    src/bindings.ts: 069860d853ec99c4833dd20775f18052b7a80abb52287959a3a669ae2deba733
+    src/index.ts: a784f04003112b538f68a5175325747002da66c1a20cfb86502fd4e8a2952dc6
+    tsconfig.json: b5f65db0a31066293a33b93ac3ed6954b2a0041fe02ee29d21f0b2938094737e

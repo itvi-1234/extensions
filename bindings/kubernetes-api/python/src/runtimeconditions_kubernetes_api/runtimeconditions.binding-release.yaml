@@ -1,16 +1,16 @@
 apiVersion: runtimeconditions.io/binding-release/v1alpha1
 dependencyLock:
     extensions:
-        - id: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-          version: 0.1.0
-          sourceSha256: ebbd6dcd866cbb65dd5ca7114f3872e66c12c6f6a0ef7cdd9e4e847cb4ca71d4
-          semanticSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+        - id: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+          version: 0.2.0
+          sourceSha256: b53801bb40ba8ea14e347944784edbc6bd08a769f2100842382a3c93d6c3d5b9
+          semanticSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
           sourceBackend: catalog
-          sourceLocator: catalog:kubernetes/api/releases/0.1.0/runtimeconditions.extension.yaml
+          sourceLocator: catalog:kubernetes/api/releases/0.2.0/runtimeconditions.extension.yaml
 kind: RuntimeConditionsBindingRelease
 model:
     apiVersion: runtimeconditions.io/binding-model/v1alpha1
-    semanticSha256: 45ab2438683a5ed99a55c6b17e58c717388ddafbf04f0d41b4d16440ad794fd8
+    semanticSha256: 207ca19acb541a6b03eafaedb7f7a11c6fc226b3c065ae08903d5bb7a395e402
 package:
     coordinate: runtimeconditions-kubernetes-api
     language: python
@@ -19,7 +19,7 @@ package:
     packageKey: kubernetes-api
     publicationMode: registry
     registryId: pypi
-    version: 0.1.0
+    version: 0.2.0
 packageDependencies: []
 provenance:
     mode: production
@@ -32,8 +32,8 @@ provenance:
         version: 0.4.0
         sha256: 6382d2f2a48b79c1b9e90c4084062a30259e74942ec72264264f1a594826ced9
     sourceDirectory: bindings/kubernetes-api/python
-    targetReleaseTag: bindings/kubernetes-api/python/v0.1.0
+    targetReleaseTag: bindings/kubernetes-api/python/v0.2.0
 rootExtension:
-    id: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-    version: 0.1.0
-    semanticSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+    id: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+    version: 0.2.0
+    semanticSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72

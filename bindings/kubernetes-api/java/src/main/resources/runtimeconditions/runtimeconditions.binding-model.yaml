@@ -1,7 +1,7 @@
 apiVersion: runtimeconditions.io/binding-model/v1alpha1
 kind: RuntimeConditionsBindingModel
 metadata:
-    semanticSha256: 45ab2438683a5ed99a55c6b17e58c717388ddafbf04f0d41b4d16440ad794fd8
+    semanticSha256: 207ca19acb541a6b03eafaedb7f7a11c6fc226b3c065ae08903d5bb7a395e402
     normalizer:
         name: rc-binding-model
         version: 0.1.0
@@ -11,203 +11,323 @@ coreProfileSchema:
     version: 0.4.0
     semanticSha256: ed447dccefd7507d905b0b6177b1386d8ee96a1d053b731939a9a7ae973d5af1
 rootExtension:
-    id: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-    version: 0.1.0
-    semanticSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+    id: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+    version: 0.2.0
+    semanticSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
 extensions:
-    - id: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-      version: 0.1.0
-      semanticSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+    - id: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+      version: 0.2.0
+      semanticSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+      description: |-
+        Use this extension when your workload talks to the Kubernetes API, for example to read a ConfigMap,
+        watch Pods or create Jobs.
+
+        Each operation says what the workload does, on which resource, and where:
+
+        - verb: what it does, such as get, list, watch, create, update, patch or delete.
+        - apiGroup and apiVersion: which API the resource belongs to, such as "" and v1 for core resources, or apps
+          and v1 for Deployments.
+        - resource: the resource name in plural and lower case, as in the API URL, such as pods or configmaps.
+        - scope: namespaced (one namespace), all_namespaces (every namespace at once) or cluster (a resource that
+          belongs to the whole cluster, such as nodes).
+
+        The platform turns these operations into the right Kubernetes permissions (RBAC) for the workload.
+
+        Custom resources (CRDs) work the same way: give their group, version and plural name. The extension does not
+        keep a fixed list of resources, so it also covers new Kubernetes versions and resources from operators.
+
+        Two less common forms are also allowed:
+
+        - connect, for operations that open a connection to a resource, such as exec, attach, port-forward or proxy.
+          These also need the HTTP method.
+        - path and method, for API paths that are not resources, such as /healthz or /version.
 vocabulary:
     owners:
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"delete"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: delete
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"get"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: get
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"head"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: head
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"options"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: options
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"patch"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: patch
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"post"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: post
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"put"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: put
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method:"trace"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
           value: trace
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].scope:"all_namespaces"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].scope
           value: all_namespaces
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].scope:"cluster"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].scope
           value: cluster
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].scope:"namespaced"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].scope
           value: namespaced
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"connect"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: connect
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"create"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: create
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"delete"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: delete
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"deletecollection"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: deletecollection
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"get"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: get
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"list"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: list
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"patch"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: patch
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"update"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: update
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb:"watch"
           category: field-value
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
           value: watch
         - coordinate: interface-field:kubernetes.api:api:operations
           category: interface-field
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations
         - coordinate: interface:kubernetes.api:api
           category: interface
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
         - coordinate: kind:kubernetes.api
           category: kind
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
     ownedDeclarations:
         - coordinate: kind:kubernetes.api
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
+          description: |-
+            Your workload calls the Kubernetes API, with the operations listed in the Condition.
+
+            Example: an app that reads its settings from a ConfigMap in its own namespace.
+
+            ```condition
+            kind: kubernetes.api
+            interface:
+              type: api
+              operations:
+                - verb: get
+                  apiGroup: ""
+                  apiVersion: v1
+                  resource: configmaps
+                  scope: namespaced
+            ```
           provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
             coordinate: kind:kubernetes.api
     interfaces:
         - coordinate: interface:kubernetes.api:api
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           type: api
+          description: |-
+            Your workload uses the Kubernetes API of the cluster it runs in.
+
+            Example: a controller that watches Deployments in every namespace and updates their status.
+
+            ```condition
+            kind: kubernetes.api
+            interface:
+              type: api
+              operations:
+                - verb: list
+                  apiGroup: apps
+                  apiVersion: v1
+                  resource: deployments
+                  scope: all_namespaces
+                - verb: watch
+                  apiGroup: apps
+                  apiVersion: v1
+                  resource: deployments
+                  scope: all_namespaces
+                - verb: update
+                  apiGroup: apps
+                  apiVersion: v1
+                  resource: deployments
+                  subresource: status
+                  scope: namespaced
+            ```
+
+            Example: a debugging tool that runs a command inside a Pod, and checks that the API server is healthy.
+
+            ```condition
+            kind: kubernetes.api
+            interface:
+              type: api
+              operations:
+                - verb: connect
+                  method: post
+                  apiGroup: ""
+                  apiVersion: v1
+                  resource: pods
+                  subresource: exec
+                  scope: namespaced
+                - path: /healthz
+                  method: get
+            ```
+
+            Example: a monitoring agent that lists the nodes of the cluster. Nodes belong to the whole cluster, so the
+            scope is cluster.
+
+            ```condition
+            kind: kubernetes.api
+            interface:
+              type: api
+              operations:
+                - verb: list
+                  apiGroup: ""
+                  apiVersion: v1
+                  resource: nodes
+                  scope: cluster
+            ```
+
+            Example: an app that asks cert-manager for a TLS certificate. Certificate is a custom resource (CRD), and it
+            is declared the same way as a built-in resource: with its group, version and plural name.
+
+            ```condition
+            kind: kubernetes.api
+            interface:
+              type: api
+              operations:
+                - verb: create
+                  apiGroup: cert-manager.io
+                  apiVersion: v1
+                  resource: certificates
+                  scope: namespaced
+                - verb: get
+                  apiGroup: cert-manager.io
+                  apiVersion: v1
+                  resource: certificates
+                  scope: namespaced
+            ```
           provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
             coordinate: interface:kubernetes.api:api
     interfaceFields:
         - coordinate: interface-field:kubernetes.api:api:operations
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
+          description: The Kubernetes API operations that your workload calls. List each one once. The platform works out the permissions (RBAC) that they need.
           path: interface.operations
           segments:
             - name: interface
             - name: operations
           provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
             coordinate: interface-field:kubernetes.api:api:operations
     valueDomains:
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].method
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].method
@@ -218,19 +338,27 @@ vocabulary:
             - name: method
           values:
             - value: delete
+              description: The HTTP DELETE method.
             - value: get
+              description: The HTTP GET method.
             - value: head
+              description: The HTTP HEAD method.
             - value: options
+              description: The HTTP OPTIONS method.
             - value: patch
+              description: The HTTP PATCH method.
             - value: post
+              description: The HTTP POST method.
             - value: put
+              description: The HTTP PUT method.
             - value: trace
+              description: The HTTP TRACE method.
           provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
             coordinate: field-domain:kubernetes.api:api:interface.operations[].method
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].scope
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].scope
@@ -241,14 +369,17 @@ vocabulary:
             - name: scope
           values:
             - value: all_namespaces
+              description: Across every namespace at once, for example listing all Pods in the cluster.
             - value: cluster
+              description: A resource that belongs to the whole cluster, not to a namespace, such as nodes or namespaces.
             - value: namespaced
+              description: Inside one namespace.
           provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
             coordinate: field-domain:kubernetes.api:api:interface.operations[].scope
         - coordinate: field-domain:kubernetes.api:api:interface.operations[].verb
-          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+          owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
           kind: kubernetes.api
           interfaceType: api
           path: interface.operations[].verb
@@ -259,24 +390,33 @@ vocabulary:
             - name: verb
           values:
             - value: connect
+              description: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
             - value: create
+              description: Create a new object.
             - value: delete
+              description: Delete one object.
             - value: deletecollection
+              description: Delete many objects in one call.
             - value: get
+              description: Read one object.
             - value: list
+              description: Read all objects of the resource.
             - value: patch
+              description: Change part of an object.
             - value: update
+              description: Replace an object with a new version.
             - value: watch
+              description: Follow changes to objects as they happen.
           provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
             coordinate: field-domain:kubernetes.api:api:interface.operations[].verb
 scopes:
     - coordinate: kubernetes.api:api
       kind: kubernetes.api
       interfaceType: api
       applicableSchemas:
-        - https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+        - https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
       projection:
         kind: object
         required:
@@ -303,15 +443,16 @@ scopes:
                                     constraints:
                                         maxLength: 253
                                         pattern: ^(?:|[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?)$
+                                    description: The API group of the resource. Use "" (an empty string) for core resources such as pods, configmaps and secrets, or a group such as apps, batch or a custom resource group.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/apiGroup
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/apiGroup
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/apiGroup
                                 - name: apiVersion
                                   shape:
@@ -320,15 +461,16 @@ scopes:
                                     constraints:
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                                    description: The API version of the resource, such as v1 or v1beta1.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/apiVersion
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/apiVersion
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/apiVersion
                                 - name: method
                                   shape:
@@ -336,22 +478,31 @@ scopes:
                                     scalar: string
                                     values:
                                         - value: delete
+                                          description: The HTTP DELETE method.
                                         - value: get
+                                          description: The HTTP GET method.
                                         - value: head
+                                          description: The HTTP HEAD method.
                                         - value: options
+                                          description: The HTTP OPTIONS method.
                                         - value: patch
+                                          description: The HTTP PATCH method.
                                         - value: post
+                                          description: The HTTP POST method.
                                         - value: put
+                                          description: The HTTP PUT method.
                                         - value: trace
+                                          description: The HTTP TRACE method.
+                                    description: The HTTP method of the request, in lower case, such as get or post.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/method
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/method
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/method
                                 - name: path
                                   shape:
@@ -360,16 +511,17 @@ scopes:
                                     constraints:
                                         minLength: 1
                                         pattern: ^/
+                                    description: An API path that is not a resource, starting with /, such as /healthz, /version or /apis.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/path
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/path
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                    jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/path
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/path
                                 - name: resource
                                   shape:
                                     kind: scalar
@@ -377,15 +529,16 @@ scopes:
                                     constraints:
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                                    description: The resource name in plural and lower case, as in the API URL, such as pods, deployments or configmaps. Custom resources are allowed.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/resource
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/resource
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/resource
                                 - name: scope
                                   shape:
@@ -393,17 +546,21 @@ scopes:
                                     scalar: string
                                     values:
                                         - value: all_namespaces
+                                          description: Across every namespace at once, for example listing all Pods in the cluster.
                                         - value: cluster
+                                          description: A resource that belongs to the whole cluster, not to a namespace, such as nodes or namespaces.
                                         - value: namespaced
+                                          description: Inside one namespace.
+                                    description: 'Where the workload works: namespaced (one namespace), all_namespaces (every namespace at once) or cluster (a resource of the whole cluster).'
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/scope
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/scope
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/scope
                                 - name: subresource
                                   shape:
@@ -412,15 +569,16 @@ scopes:
                                     constraints:
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                                    description: Optional. A part of the resource that has its own API, such as status, scale, log or exec.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/subresource
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/subresource
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/subresource
                                 - name: verb
                                   shape:
@@ -428,82 +586,186 @@ scopes:
                                     scalar: string
                                     values:
                                         - value: connect
+                                          description: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
                                         - value: create
+                                          description: Create a new object.
                                         - value: delete
+                                          description: Delete one object.
                                         - value: deletecollection
+                                          description: Delete many objects in one call.
                                         - value: get
+                                          description: Read one object.
                                         - value: list
+                                          description: Read all objects of the resource.
                                         - value: patch
+                                          description: Change part of an object.
                                         - value: update
+                                          description: Replace an object with a new version.
                                         - value: watch
+                                          description: Follow changes to objects as they happen.
+                                    description: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                         jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/verb
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/verb
                             provenance:
-                                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                 jsonPointer: /properties/interface/properties/operations/items
                         constraints:
                             minItems: 1
                             uniqueItems: true
+                        description: |-
+                            The Kubernetes API operations that your workload calls. List each one once. The platform works out the permissions (RBAC) that they need.
+
+                            The Kubernetes API operations that your workload calls. List each one once. The platform works out the permissions (RBAC) that they need.
                         provenance:
-                            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                             jsonPointer: /properties/interface/properties/operations
                       provenance:
-                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                         jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Your workload uses the Kubernetes API of the cluster it runs in.
+
+                    Example: a controller that watches Deployments in every namespace and updates their status.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: list
+                          apiGroup: apps
+                          apiVersion: v1
+                          resource: deployments
+                          scope: all_namespaces
+                        - verb: watch
+                          apiGroup: apps
+                          apiVersion: v1
+                          resource: deployments
+                          scope: all_namespaces
+                        - verb: update
+                          apiGroup: apps
+                          apiVersion: v1
+                          resource: deployments
+                          subresource: status
+                          scope: namespaced
+                    ```
+
+                    Example: a debugging tool that runs a command inside a Pod, and checks that the API server is healthy.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: connect
+                          method: post
+                          apiGroup: ""
+                          apiVersion: v1
+                          resource: pods
+                          subresource: exec
+                          scope: namespaced
+                        - path: /healthz
+                          method: get
+                    ```
+
+                    Example: a monitoring agent that lists the nodes of the cluster. Nodes belong to the whole cluster, so the
+                    scope is cluster.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: list
+                          apiGroup: ""
+                          apiVersion: v1
+                          resource: nodes
+                          scope: cluster
+                    ```
+
+                    Example: an app that asks cert-manager for a TLS certificate. Certificate is a custom resource (CRD), and it
+                    is declared the same way as a built-in resource: with its group, version and plural name.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: create
+                          apiGroup: cert-manager.io
+                          apiVersion: v1
+                          resource: certificates
+                          scope: namespaced
+                        - verb: get
+                          apiGroup: cert-manager.io
+                          apiVersion: v1
+                          resource: certificates
+                          scope: namespaced
+                    ```
+
+                    What your workload needs from the Kubernetes API.
                 provenance:
-                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                     jsonPointer: /properties/interface
               provenance:
-                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                 jsonPointer: /properties/interface
+        description: 'A Condition for the Kubernetes API: the API operations that your workload calls.'
         provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
 schemas:
-    - coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-      owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+    - coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+      owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
       id: kubernetes-api-interface
       kind: kubernetes.api
       interfaceType: api
       exact:
         $schema: https://json-schema.org/draft/2020-12/schema
+        description: 'A Condition for the Kubernetes API: the API operations that your workload calls.'
         properties:
             interface:
                 additionalProperties: false
+                description: What your workload needs from the Kubernetes API.
                 properties:
                     operations:
+                        description: The Kubernetes API operations that your workload calls. List each one once. The platform works out the permissions (RBAC) that they need.
                         items:
                             oneOf:
                                 - additionalProperties: false
+                                  description: 'A connect operation: open a connection to a resource, such as exec into a Pod.'
                                   properties:
                                     apiGroup:
+                                        description: The API group of the resource. Use "" (an empty string) for core resources such as pods, configmaps and secrets, or a group such as apps, batch or a custom resource group.
                                         maxLength: 253
                                         pattern: ^(?:|[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?)$
                                         type: string
                                     apiVersion:
+                                        description: The API version of the resource, such as v1 or v1beta1.
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
                                         type: string
                                     method:
+                                        description: The HTTP method of the request, in lower case, such as get or post.
                                         enum:
                                             - delete
                                             - get
@@ -514,20 +776,24 @@ schemas:
                                             - put
                                             - trace
                                     resource:
+                                        description: The resource name in plural and lower case, as in the API URL, such as pods, deployments or configmaps. Custom resources are allowed.
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
                                         type: string
                                     scope:
+                                        description: 'Where the workload works: namespaced (one namespace), all_namespaces (every namespace at once) or cluster (a resource of the whole cluster).'
                                         enum:
                                             - all_namespaces
                                             - cluster
                                             - namespaced
                                     subresource:
+                                        description: Optional. A part of the resource that has its own API, such as status, scale, log or exec.
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
                                         type: string
                                     verb:
                                         const: connect
+                                        description: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
                                   required:
                                     - apiGroup
                                     - apiVersion
@@ -537,29 +803,59 @@ schemas:
                                     - verb
                                   type: object
                                 - additionalProperties: false
+                                  description: A request to an API path that is not a resource, such as /healthz.
+                                  properties:
+                                    method:
+                                        description: The HTTP method of the request, in lower case, such as get or post.
+                                        enum:
+                                            - delete
+                                            - get
+                                            - head
+                                            - options
+                                            - patch
+                                            - post
+                                            - put
+                                            - trace
+                                    path:
+                                        description: An API path that is not a resource, starting with /, such as /healthz, /version or /apis.
+                                        minLength: 1
+                                        pattern: ^/
+                                        type: string
+                                  required:
+                                    - method
+                                    - path
+                                  type: object
+                                - additionalProperties: false
+                                  description: 'A resource operation: a verb on a resource, in a namespace or in the whole cluster.'
                                   properties:
                                     apiGroup:
+                                        description: The API group of the resource. Use "" (an empty string) for core resources such as pods, configmaps and secrets, or a group such as apps, batch or a custom resource group.
                                         maxLength: 253
                                         pattern: ^(?:|[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?)$
                                         type: string
                                     apiVersion:
+                                        description: The API version of the resource, such as v1 or v1beta1.
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
                                         type: string
                                     resource:
+                                        description: The resource name in plural and lower case, as in the API URL, such as pods, deployments or configmaps. Custom resources are allowed.
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
                                         type: string
                                     scope:
+                                        description: 'Where the workload works: namespaced (one namespace), all_namespaces (every namespace at once) or cluster (a resource of the whole cluster).'
                                         enum:
                                             - all_namespaces
                                             - cluster
                                             - namespaced
                                     subresource:
+                                        description: Optional. A part of the resource that has its own API, such as status, scale, log or exec.
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
                                         type: string
                                     verb:
+                                        description: 'What the workload does: get, list, watch, create, update, patch, delete or deletecollection.'
                                         enum:
                                             - create
                                             - delete
@@ -576,37 +872,19 @@ schemas:
                                     - scope
                                     - verb
                                   type: object
-                                - additionalProperties: false
-                                  properties:
-                                    method:
-                                        enum:
-                                            - delete
-                                            - get
-                                            - head
-                                            - options
-                                            - patch
-                                            - post
-                                            - put
-                                            - trace
-                                    path:
-                                        minLength: 1
-                                        pattern: ^/
-                                        type: string
-                                  required:
-                                    - method
-                                    - path
-                                  type: object
                         minItems: 1
                         type: array
                         uniqueItems: true
                     type:
                         const: api
+                        description: Always api for this interface type.
                 required:
                     - operations
                     - type
                 type: object
             kind:
                 const: kubernetes.api
+                description: Always kubernetes.api for this extension.
         required:
             - interface
             - kind
@@ -637,15 +915,16 @@ schemas:
                                     constraints:
                                         maxLength: 253
                                         pattern: ^(?:|[a-z0-9](?:[-a-z0-9.]*[a-z0-9])?)$
+                                    description: The API group of the resource. Use "" (an empty string) for core resources such as pods, configmaps and secrets, or a group such as apps, batch or a custom resource group.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/apiGroup
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/apiGroup
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/apiGroup
                                 - name: apiVersion
                                   shape:
@@ -654,15 +933,16 @@ schemas:
                                     constraints:
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                                    description: The API version of the resource, such as v1 or v1beta1.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/apiVersion
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/apiVersion
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/apiVersion
                                 - name: method
                                   shape:
@@ -670,22 +950,31 @@ schemas:
                                     scalar: string
                                     values:
                                         - value: delete
+                                          description: The HTTP DELETE method.
                                         - value: get
+                                          description: The HTTP GET method.
                                         - value: head
+                                          description: The HTTP HEAD method.
                                         - value: options
+                                          description: The HTTP OPTIONS method.
                                         - value: patch
+                                          description: The HTTP PATCH method.
                                         - value: post
+                                          description: The HTTP POST method.
                                         - value: put
+                                          description: The HTTP PUT method.
                                         - value: trace
+                                          description: The HTTP TRACE method.
+                                    description: The HTTP method of the request, in lower case, such as get or post.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/method
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/method
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/method
                                 - name: path
                                   shape:
@@ -694,16 +983,17 @@ schemas:
                                     constraints:
                                         minLength: 1
                                         pattern: ^/
+                                    description: An API path that is not a resource, starting with /, such as /healthz, /version or /apis.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/path
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/path
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                    jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/path
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/path
                                 - name: resource
                                   shape:
                                     kind: scalar
@@ -711,15 +1001,16 @@ schemas:
                                     constraints:
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                                    description: The resource name in plural and lower case, as in the API URL, such as pods, deployments or configmaps. Custom resources are allowed.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/resource
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/resource
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/resource
                                 - name: scope
                                   shape:
@@ -727,17 +1018,21 @@ schemas:
                                     scalar: string
                                     values:
                                         - value: all_namespaces
+                                          description: Across every namespace at once, for example listing all Pods in the cluster.
                                         - value: cluster
+                                          description: A resource that belongs to the whole cluster, not to a namespace, such as nodes or namespaces.
                                         - value: namespaced
+                                          description: Inside one namespace.
+                                    description: 'Where the workload works: namespaced (one namespace), all_namespaces (every namespace at once) or cluster (a resource of the whole cluster).'
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/scope
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/scope
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/scope
                                 - name: subresource
                                   shape:
@@ -746,15 +1041,16 @@ schemas:
                                     constraints:
                                         maxLength: 63
                                         pattern: ^[a-z0-9](?:[-a-z0-9]*[a-z0-9])?$
+                                    description: Optional. A part of the resource that has its own API, such as status, scale, log or exec.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
-                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/1/properties/subresource
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        jsonPointer: /properties/interface/properties/operations/items/oneOf/2/properties/subresource
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/subresource
                                 - name: verb
                                   shape:
@@ -762,57 +1058,154 @@ schemas:
                                     scalar: string
                                     values:
                                         - value: connect
+                                          description: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
                                         - value: create
+                                          description: Create a new object.
                                         - value: delete
+                                          description: Delete one object.
                                         - value: deletecollection
+                                          description: Delete many objects in one call.
                                         - value: get
+                                          description: Read one object.
                                         - value: list
+                                          description: Read all objects of the resource.
                                         - value: patch
+                                          description: Change part of an object.
                                         - value: update
+                                          description: Replace an object with a new version.
                                         - value: watch
+                                          description: Follow changes to objects as they happen.
+                                    description: Open a connection to a resource, such as exec, attach, port-forward or proxy. Also give method.
                                     provenance:
-                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                         jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/verb
                                   provenance:
-                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                     jsonPointer: /properties/interface/properties/operations/items/oneOf/0/properties/verb
                             provenance:
-                                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                                extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                                extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                                 jsonPointer: /properties/interface/properties/operations/items
                         constraints:
                             minItems: 1
                             uniqueItems: true
+                        description: |-
+                            The Kubernetes API operations that your workload calls. List each one once. The platform works out the permissions (RBAC) that they need.
+
+                            The Kubernetes API operations that your workload calls. List each one once. The platform works out the permissions (RBAC) that they need.
                         provenance:
-                            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                             jsonPointer: /properties/interface/properties/operations
                       provenance:
-                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                         jsonPointer: /properties/interface/properties/operations
+                description: |-
+                    Your workload uses the Kubernetes API of the cluster it runs in.
+
+                    Example: a controller that watches Deployments in every namespace and updates their status.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: list
+                          apiGroup: apps
+                          apiVersion: v1
+                          resource: deployments
+                          scope: all_namespaces
+                        - verb: watch
+                          apiGroup: apps
+                          apiVersion: v1
+                          resource: deployments
+                          scope: all_namespaces
+                        - verb: update
+                          apiGroup: apps
+                          apiVersion: v1
+                          resource: deployments
+                          subresource: status
+                          scope: namespaced
+                    ```
+
+                    Example: a debugging tool that runs a command inside a Pod, and checks that the API server is healthy.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: connect
+                          method: post
+                          apiGroup: ""
+                          apiVersion: v1
+                          resource: pods
+                          subresource: exec
+                          scope: namespaced
+                        - path: /healthz
+                          method: get
+                    ```
+
+                    Example: a monitoring agent that lists the nodes of the cluster. Nodes belong to the whole cluster, so the
+                    scope is cluster.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: list
+                          apiGroup: ""
+                          apiVersion: v1
+                          resource: nodes
+                          scope: cluster
+                    ```
+
+                    Example: an app that asks cert-manager for a TLS certificate. Certificate is a custom resource (CRD), and it
+                    is declared the same way as a built-in resource: with its group, version and plural name.
+
+                    ```condition
+                    kind: kubernetes.api
+                    interface:
+                      type: api
+                      operations:
+                        - verb: create
+                          apiGroup: cert-manager.io
+                          apiVersion: v1
+                          resource: certificates
+                          scope: namespaced
+                        - verb: get
+                          apiGroup: cert-manager.io
+                          apiVersion: v1
+                          resource: certificates
+                          scope: namespaced
+                    ```
+
+                    What your workload needs from the Kubernetes API.
                 provenance:
-                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                    extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                    owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                    extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                    coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                     jsonPointer: /properties/interface
               provenance:
-                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-                extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+                owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+                extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+                coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
                 jsonPointer: /properties/interface
+        description: 'A Condition for the Kubernetes API: the API operations that your workload calls.'
         provenance:
-            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-            extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+            owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+            extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+            coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
       provenance:
-        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
-        extensionSha256: 94e891a75e739f91e61684d8971402c87013ea0fa234d3d2a41c09575fe1b076
-        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface
+        owner: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
+        extensionSha256: 6e03a77dd7e44808b18e0e995b84617c50b71f5eb595eaa431f52a45f080cd72
+        coordinate: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml#schema:kubernetes-api-interface

@@ -1,16 +1,16 @@
 apiVersion: runtimeconditions.io/binding-release/v1alpha1
 dependencyLock:
     extensions:
-        - id: https://runtimeconditions.io/extensions/nats/service/0.2.0/runtimeconditions.extension.yaml
-          version: 0.2.0
-          sourceSha256: 59ef2d517207397d8a533d8b422932318ec4055047755140bceba58231ee82d0
-          semanticSha256: 45c8985ffda1918a407e51dd1ca3f922f96a1d4c03ed9e74331a06a85303e7dd
+        - id: https://runtimeconditions.io/extensions/nats/service/0.3.0/runtimeconditions.extension.yaml
+          version: 0.3.0
+          sourceSha256: 57e483b9eece1c1632944aa1c142750354ba484003a36bde895d9765ff98a0f1
+          semanticSha256: fbf66e2c7e02415afb2901da4a9b768a121a791b3b799d759d85802fe114c1b8
           sourceBackend: catalog
-          sourceLocator: catalog:nats/service/releases/0.2.0/runtimeconditions.extension.yaml
+          sourceLocator: catalog:nats/service/releases/0.3.0/runtimeconditions.extension.yaml
 kind: RuntimeConditionsBindingRelease
 model:
     apiVersion: runtimeconditions.io/binding-model/v1alpha1
-    semanticSha256: c65ed27ef65a716298b1e0dca766b4c22faef8f0d4cc90daf675e62886e923b5
+    semanticSha256: 3a40c8de764d27b2faae6f087c2881c29f5f0416a6205dcec4ee1f3f49bbf936
 package:
     coordinate: runtimeconditions-nats-service
     language: python
@@ -19,7 +19,7 @@ package:
     packageKey: nats-service
     publicationMode: registry
     registryId: pypi
-    version: 0.2.0
+    version: 0.3.0
 packageDependencies: []
 provenance:
     mode: production
@@ -32,8 +32,8 @@ provenance:
         version: 0.4.0
         sha256: 6382d2f2a48b79c1b9e90c4084062a30259e74942ec72264264f1a594826ced9
     sourceDirectory: bindings/nats-service/python
-    targetReleaseTag: bindings/nats-service/python/v0.2.0
+    targetReleaseTag: bindings/nats-service/python/v0.3.0
 rootExtension:
-    id: https://runtimeconditions.io/extensions/nats/service/0.2.0/runtimeconditions.extension.yaml
-    version: 0.2.0
-    semanticSha256: 45c8985ffda1918a407e51dd1ca3f922f96a1d4c03ed9e74331a06a85303e7dd
+    id: https://runtimeconditions.io/extensions/nats/service/0.3.0/runtimeconditions.extension.yaml
+    version: 0.3.0
+    semanticSha256: fbf66e2c7e02415afb2901da4a9b768a121a791b3b799d759d85802fe114c1b8

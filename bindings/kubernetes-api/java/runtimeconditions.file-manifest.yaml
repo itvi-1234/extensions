@@ -1,17 +1,18 @@
 apiVersion: runtimeconditions.io/file-manifest/v1alpha1
 kind: RuntimeConditionsFileManifest
 files:
-    pom.xml: a3c51572f07fa204813c098ee1465b8f7587fa04e54c49ee35d720dc8867e3c6
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Api.java: c8b29dc3af657bb0c1d43e65548ec0b2d08c04d9ea99ef456814afe7e343d491
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Bindings.java: ec0e6e2b5d790e48e516fb8e92335f33ec2751d8efc70f3ceeff30fd2bfd99e5
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Declaration.java: b134a2404399d287f956615d0955bace8e7b0fb6e6402dc5559e9b6db1caf20a
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/KubernetesApiField.java: 6b80f1d5f28c68003a8f5295944dd55bbf29bca558401b8e54f7f4b12cdd44a9
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Method.java: 450e0d6d657e5f819a31101f8d63ff5cb69a3a35e09f2341077e025cde8a0490
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Operations.java: 44f3229c6815fdbc026659726c7d62c400679be8f86cef30e1ee91b6eab66ff5
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/OperationsItem.java: 4f531fefb25ac844982ded3bfae197d23cdb1650a8c1872d6e6935081780390d
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Scope.java: 494061d42890681cd92868b01c73c87c167a12fe4046b509dfc677f03f479076
-    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Verb.java: 42b283708fad77f8305758ab9ef3f7ba988be8ef4808d9e971a884af39c8d996
-    src/main/resources/runtimeconditions/runtimeconditions.binding-model.yaml: f84e8f1288894308a0d5f5ba10232b88c7e206ea9b3d8495c8c6464f7147c8db
-    src/main/resources/runtimeconditions/runtimeconditions.bindings.yaml: 4fc096423de6a55b236c3099de5097bebfc3dfdecf60f30a79f459f914a4485d
-    src/main/resources/runtimeconditions/runtimeconditions.extension.yaml: ebbd6dcd866cbb65dd5ca7114f3872e66c12c6f6a0ef7cdd9e4e847cb4ca71d4
-    src/main/resources/runtimeconditions/runtimeconditions.file-manifest.yaml: fd24633ca22a114a46d7d566e44561b479950ab6350e53dc60cd20b748631f28
+    README.md: cfa303639bce100cb25e3e87fa4b4e0bb40d395466eaab882bcfde0d031a3a3f
+    pom.xml: 1c49ca949f63a2ee722944cd74ab03ed6969947228292464d72622049a4f8131
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Api.java: 661bd0f5e910670b51d88831f1ba361d25eb7489b306536f8b3105a56da31552
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Bindings.java: 0984c26221a17e311f837fdc08a8a6df1aefde61733133d4fcfff81f81c1c7a5
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Declaration.java: ae35d0cdceffda5bf803f317281e24b8366a131fa733f0699f02ce1e4142002e
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/KubernetesApiField.java: eb1b5b5217e5c59335b4a529863d13bdeb2d324d8be03a9a4e45df145a40c3a6
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Method.java: 26ef1fb84926d3f80986ff2bca91698418a8eb109bbbf21a7f4c91a1dc6e2c97
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Operations.java: d880eacf0caaafdad3ed845929b71f065544e60fa1f96bb67bdbba6a54b11e05
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/OperationsItem.java: 10734203b9ebc541bf0c96d5099a4f96d5f7e18c468ca6f3ce55a8d7d03c77e4
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Scope.java: c5450adc6e263c81d4a615ff703256de111a132cdb90f681b0509b59190a9452
+    src/main/java/io/runtimeconditions/bindings/kubernetesapi/Verb.java: ab6b9a2a6304454d08c524bc587c3734419cf821d36d34d8bc891f7f35f0c7de
+    src/main/resources/runtimeconditions/runtimeconditions.binding-model.yaml: d033b662d5915c37fdbb4b12299a8e41a233fca2c8cd5f29a9cf393e2d516804
+    src/main/resources/runtimeconditions/runtimeconditions.bindings.yaml: 0c149d5ddd51eb841d047a0714af812135e140a1e5fa70663dd33693e96f7eff
+    src/main/resources/runtimeconditions/runtimeconditions.extension.yaml: b53801bb40ba8ea14e347944784edbc6bd08a769f2100842382a3c93d6c3d5b9
+    src/main/resources/runtimeconditions/runtimeconditions.file-manifest.yaml: 19008cb01ac718e45478020936e81e1c6d47943390119f8c0373d43869c7f501
