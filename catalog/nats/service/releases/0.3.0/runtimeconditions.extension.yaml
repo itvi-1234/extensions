@@ -1,0 +1,932 @@
+apiVersion: runtimeconditions.io/v1alpha1
+kind: RuntimeConditionsExtensionDefinition
+metadata:
+  id: https://runtimeconditions.io/extensions/nats/service/0.3.0/runtimeconditions.extension.yaml
+  version: 0.3.0
+  description: |-
+    Use this extension when your workload uses NATS, a messaging system, or its JetStream storage.
+
+    With NATS, one part of a system publishes messages on a subject, such as orders.created, and other parts
+    subscribe to that subject to receive them. JetStream adds storage on top: streams keep messages, consumers
+    read them, and key/value buckets and object stores keep data.
+
+    List the operations that your workload uses. Each one names a resource and an action:
+
+    - connection: connect to a NATS server.
+    - subject: publish, subscribe or request on a subject.
+    - stream: create, update, delete or inspect a stream, or publish to it.
+    - consumer: create, update, delete, inspect or consume through a consumer of a stream.
+    - key_value and object_store: create, delete or inspect a bucket, or read, write or watch its data.
+
+    The platform turns these operations into the right NATS permissions, and finds or creates the streams and
+    buckets.
+
+    The configuration field says which environment variables give the workload its NATS settings, such as
+    NATS_URL. It is optional.
+spec:
+  kinds:
+  - name: nats.service
+    description: |-
+      Your workload uses NATS, with the operations listed in the Condition.
+
+      Example: a service that publishes an event when an order is created.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+          - resource: subject
+            action: publish
+            subject: orders.created
+      ```
+  interfaceTypes:
+  - name: service
+    targetKind: nats.service
+    description: |-
+      Your workload uses one NATS service: plain NATS subjects, and JetStream streams, consumers,
+      key/value buckets and object stores.
+
+      Example: a worker that reads orders from a JetStream stream through a durable consumer, and keeps its progress
+      in a key/value bucket. It gets the server address from NATS_URL.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+          - resource: consumer
+            action: consume
+            stream: ORDERS
+            name: order-worker
+          - resource: key_value
+            action: write
+            bucket: progress
+      configuration:
+        env:
+          - property: url
+            name: NATS_URL
+            required: true
+      ```
+
+      Example: a service that listens to every order event, and asks the pricing service for a price. The
+      subscription uses the wildcard orders.>, which matches orders.created, orders.paid and so on. Asking for a
+      price is a request, not a publish, because the service waits for a reply.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+          - resource: subject
+            action: subscribe
+            subject: orders.>
+          - resource: subject
+            action: request
+            subject: pricing.get
+      ```
+
+      Example: a setup job that creates a stream for all order events, and an object store where it saves
+      invoices.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+          - resource: stream
+            action: create
+            name: ORDERS
+            subjects:
+              - orders.>
+          - resource: object_store
+            action: create
+            bucket: invoices
+          - resource: object_store
+            action: write
+            bucket: invoices
+      ```
+
+      Example: a client that works with either one full address in NATS_URL, or a host and port in NATS_HOST and
+      NATS_PORT. Each list under alternatives works on its own.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+      configuration:
+        alternatives:
+          - env:
+              - property: url
+                name: NATS_URL
+                required: true
+          - env:
+              - property: hostname
+                name: NATS_HOST
+                required: true
+              - property: port
+                name: NATS_PORT
+                required: true
+      ```
+  interfaceFields:
+  - name: operations
+    targetKind: nats.service
+    targetType: service
+    description: The NATS operations that your workload uses. Each one names a resource and an action. List each
+      one once.
+  fieldValues:
+  - field: interface.operations[].resource
+    targetKind: nats.service
+    targetType: service
+    values:
+    - connection
+    - subject
+    - stream
+    - consumer
+    - key_value
+    - object_store
+    valueDescriptions:
+      connection: The connection to a NATS server.
+      subject: A subject, the name that messages are published on, such as orders.created.
+      stream: A JetStream stream, which stores the messages of some subjects.
+      consumer: A JetStream consumer, which reads the messages of a stream.
+      key_value: A JetStream key/value bucket, which stores values by key.
+      object_store: A JetStream object store, which stores files.
+  - field: interface.operations[].action
+    targetKind: nats.service
+    targetType: service
+    values:
+    - connect
+    - consume
+    - create
+    - delete
+    - inspect
+    - publish
+    - read
+    - request
+    - subscribe
+    - update
+    - watch
+    - write
+    valueDescriptions:
+      connect: Connect to the NATS server.
+      consume: Receive messages through a consumer.
+      create: Create the resource.
+      delete: Delete the resource.
+      inspect: Read the settings and state of the resource.
+      publish: Send messages.
+      read: Read data from the bucket.
+      request: Send a request and wait for a reply.
+      subscribe: Receive the messages of a subject.
+      update: Change the settings of the resource.
+      watch: Follow changes to the data in the bucket as they happen.
+      write: Write or delete data in the bucket.
+  - field: configuration.env[].property
+    targetKind: nats.service
+    targetType: service
+    values:
+    - url
+    - hostname
+    - port
+    - username
+    - password
+    - token
+    - tls
+    - stream
+    - subject
+    - consumer
+    valueDescriptions:
+      url: The full server address, such as nats://nats:4222.
+      hostname: The server host name.
+      port: The server port.
+      username: The user name to log in with.
+      password: The password to log in with.
+      token: A token to log in with.
+      tls: TLS settings for a secure connection.
+      stream: The name of a JetStream stream.
+      subject: A subject name.
+      consumer: The name of a JetStream consumer.
+  - field: configuration.alternatives[].env[].property
+    targetKind: nats.service
+    targetType: service
+    values:
+    - url
+    - hostname
+    - port
+    - username
+    - password
+    - token
+    - tls
+    - stream
+    - subject
+    - consumer
+    valueDescriptions:
+      url: The full server address, such as nats://nats:4222.
+      hostname: The server host name.
+      port: The server port.
+      username: The user name to log in with.
+      password: The password to log in with.
+      token: A token to log in with.
+      tls: TLS settings for a secure connection.
+      stream: The name of a JetStream stream.
+      subject: A subject name.
+      consumer: The name of a JetStream consumer.
+  schemas:
+  - id: nats-service-interface
+    appliesToKind: nats.service
+    appliesToInterfaceType: service
+    description: Checks a NATS service Condition. Fields from other extensions are allowed.
+    schema:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      required:
+      - kind
+      - interface
+      properties:
+        kind:
+          const: nats.service
+          description: Always nats.service for this extension.
+        interface:
+          type: object
+          required:
+          - type
+          - operations
+          properties:
+            type:
+              const: service
+              description: Always service for this interface type.
+            operations:
+              type: array
+              minItems: 1
+              uniqueItems: true
+              items:
+                oneOf:
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  properties:
+                    resource:
+                      const: connection
+                      description: Always connection for this operation. The connection to a NATS server.
+                    action:
+                      const: connect
+                      description: Connect to a NATS server.
+                  additionalProperties: false
+                  description: Connect to a NATS server.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - subject
+                  properties:
+                    resource:
+                      const: subject
+                      description: Always subject for this operation. A subject, the name that messages are published
+                        on, such as orders.created.
+                    action:
+                      const: publish
+                      description: Publish messages on the subject.
+                    subject:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s]+$
+                      description: The subject, such as orders.created. A subscription can use wildcards, such as
+                        orders.* or orders.>.
+                  additionalProperties: false
+                  description: Publish messages on the subject.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - subject
+                  properties:
+                    resource:
+                      const: subject
+                      description: Always subject for this operation. A subject, the name that messages are published
+                        on, such as orders.created.
+                    action:
+                      const: subscribe
+                      description: Subscribe to the subject and receive its messages.
+                    subject:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s]+$
+                      description: The subject, such as orders.created. A subscription can use wildcards, such as
+                        orders.* or orders.>.
+                  additionalProperties: false
+                  description: Subscribe to the subject and receive its messages.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - subject
+                  properties:
+                    resource:
+                      const: subject
+                      description: Always subject for this operation. A subject, the name that messages are published
+                        on, such as orders.created.
+                    action:
+                      const: request
+                      description: Send a request on the subject and wait for a reply. This also needs a reply inbox,
+                        so it is not the same as publish.
+                    subject:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s]+$
+                      description: The subject, such as orders.created. A subscription can use wildcards, such as
+                        orders.* or orders.>.
+                  additionalProperties: false
+                  description: Send a request on the subject and wait for a reply. This also needs a reply inbox,
+                    so it is not the same as publish.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - name
+                  properties:
+                    resource:
+                      const: stream
+                      description: Always stream for this operation. A JetStream stream, which stores the messages
+                        of some subjects.
+                    action:
+                      const: create
+                      description: Create a stream.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream, without spaces, dots or wildcards.
+                    subjects:
+                      type: array
+                      minItems: 1
+                      uniqueItems: true
+                      items:
+                        type: string
+                        minLength: 1
+                        pattern: ^[^\s]+$
+                      description: The subjects whose messages the stream stores.
+                  additionalProperties: false
+                  description: Create a stream.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - name
+                  properties:
+                    resource:
+                      const: stream
+                      description: Always stream for this operation. A JetStream stream, which stores the messages
+                        of some subjects.
+                    action:
+                      const: update
+                      description: Change the settings of a stream.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream, without spaces, dots or wildcards.
+                    subjects:
+                      type: array
+                      minItems: 1
+                      uniqueItems: true
+                      items:
+                        type: string
+                        minLength: 1
+                        pattern: ^[^\s]+$
+                      description: The subjects whose messages the stream stores.
+                  additionalProperties: false
+                  description: Change the settings of a stream.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - name
+                  properties:
+                    resource:
+                      const: stream
+                      description: Always stream for this operation. A JetStream stream, which stores the messages
+                        of some subjects.
+                    action:
+                      const: delete
+                      description: Delete a stream.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Delete a stream.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - name
+                  properties:
+                    resource:
+                      const: stream
+                      description: Always stream for this operation. A JetStream stream, which stores the messages
+                        of some subjects.
+                    action:
+                      const: inspect
+                      description: Read the settings and state of a stream.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Read the settings and state of a stream.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - subject
+                  properties:
+                    resource:
+                      const: stream
+                      description: Always stream for this operation. A JetStream stream, which stores the messages
+                        of some subjects.
+                    action:
+                      const: publish
+                      description: Publish a message that a stream stores, and wait for the stream to confirm it.
+                        Give the subject; the stream name is not needed.
+                    subject:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s]+$
+                      description: The subject, such as orders.created. A subscription can use wildcards, such as
+                        orders.* or orders.>.
+                  additionalProperties: false
+                  description: Publish a message that a stream stores, and wait for the stream to confirm it. Give
+                    the subject; the stream name is not needed.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - stream
+                  properties:
+                    resource:
+                      const: consumer
+                      description: Always consumer for this operation. A JetStream consumer, which reads the messages
+                        of a stream.
+                    action:
+                      const: create
+                      description: Create a consumer on a stream.
+                    stream:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream that the consumer belongs to.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: Optional. The name of the consumer, if the workload uses a named (durable) consumer.
+                  additionalProperties: false
+                  description: Create a consumer on a stream.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - stream
+                  properties:
+                    resource:
+                      const: consumer
+                      description: Always consumer for this operation. A JetStream consumer, which reads the messages
+                        of a stream.
+                    action:
+                      const: update
+                      description: Change the settings of a consumer.
+                    stream:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream that the consumer belongs to.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: Optional. The name of the consumer, if the workload uses a named (durable) consumer.
+                  additionalProperties: false
+                  description: Change the settings of a consumer.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - stream
+                  properties:
+                    resource:
+                      const: consumer
+                      description: Always consumer for this operation. A JetStream consumer, which reads the messages
+                        of a stream.
+                    action:
+                      const: delete
+                      description: Delete a consumer.
+                    stream:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream that the consumer belongs to.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: Optional. The name of the consumer, if the workload uses a named (durable) consumer.
+                  additionalProperties: false
+                  description: Delete a consumer.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - stream
+                  properties:
+                    resource:
+                      const: consumer
+                      description: Always consumer for this operation. A JetStream consumer, which reads the messages
+                        of a stream.
+                    action:
+                      const: inspect
+                      description: Read the settings and state of a consumer.
+                    stream:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream that the consumer belongs to.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: Optional. The name of the consumer, if the workload uses a named (durable) consumer.
+                  additionalProperties: false
+                  description: Read the settings and state of a consumer.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - stream
+                  properties:
+                    resource:
+                      const: consumer
+                      description: Always consumer for this operation. A JetStream consumer, which reads the messages
+                        of a stream.
+                    action:
+                      const: consume
+                      description: Receive messages from a stream through a consumer.
+                    stream:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the stream that the consumer belongs to.
+                    name:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: Optional. The name of the consumer, if the workload uses a named (durable) consumer.
+                  additionalProperties: false
+                  description: Receive messages from a stream through a consumer.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: key_value
+                      description: Always key_value for this operation. A JetStream key/value bucket, which stores
+                        values by key.
+                    action:
+                      const: create
+                      description: Create a key/value bucket.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Create a key/value bucket.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: key_value
+                      description: Always key_value for this operation. A JetStream key/value bucket, which stores
+                        values by key.
+                    action:
+                      const: delete
+                      description: Delete a key/value bucket.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Delete a key/value bucket.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: key_value
+                      description: Always key_value for this operation. A JetStream key/value bucket, which stores
+                        values by key.
+                    action:
+                      const: inspect
+                      description: Read the settings and state of a key/value bucket.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Read the settings and state of a key/value bucket.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: key_value
+                      description: Always key_value for this operation. A JetStream key/value bucket, which stores
+                        values by key.
+                    action:
+                      const: read
+                      description: Read keys from a key/value bucket.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Read keys from a key/value bucket.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: key_value
+                      description: Always key_value for this operation. A JetStream key/value bucket, which stores
+                        values by key.
+                    action:
+                      const: write
+                      description: Write or delete keys in a key/value bucket.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Write or delete keys in a key/value bucket.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: key_value
+                      description: Always key_value for this operation. A JetStream key/value bucket, which stores
+                        values by key.
+                    action:
+                      const: watch
+                      description: Follow changes to the keys of a key/value bucket.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Follow changes to the keys of a key/value bucket.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: object_store
+                      description: Always object_store for this operation. A JetStream object store, which stores
+                        files.
+                    action:
+                      const: create
+                      description: Create an object store.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Create an object store.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: object_store
+                      description: Always object_store for this operation. A JetStream object store, which stores
+                        files.
+                    action:
+                      const: delete
+                      description: Delete an object store.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Delete an object store.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: object_store
+                      description: Always object_store for this operation. A JetStream object store, which stores
+                        files.
+                    action:
+                      const: inspect
+                      description: Read the settings and state of an object store.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Read the settings and state of an object store.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: object_store
+                      description: Always object_store for this operation. A JetStream object store, which stores
+                        files.
+                    action:
+                      const: read
+                      description: Read files from an object store.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Read files from an object store.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: object_store
+                      description: Always object_store for this operation. A JetStream object store, which stores
+                        files.
+                    action:
+                      const: write
+                      description: Write or delete files in an object store.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Write or delete files in an object store.
+                - type: object
+                  required:
+                  - resource
+                  - action
+                  - bucket
+                  properties:
+                    resource:
+                      const: object_store
+                      description: Always object_store for this operation. A JetStream object store, which stores
+                        files.
+                    action:
+                      const: watch
+                      description: Follow changes to the files of an object store.
+                    bucket:
+                      type: string
+                      minLength: 1
+                      pattern: ^[^\s.*>]+$
+                      description: The name of the bucket, without spaces, dots or wildcards.
+                  additionalProperties: false
+                  description: Follow changes to the files of an object store.
+              description: The NATS operations that your workload uses. Each one names a resource and an action.
+                List each one once.
+          additionalProperties: false
+          description: What your workload needs from NATS.
+      additionalProperties: true
+      description: 'A NATS Condition: the NATS and JetStream operations that your workload uses.'
+  - id: nats-service-configuration
+    appliesToKind: nats.service
+    appliesToInterfaceType: service
+    description: Checks the configuration field of a NATS Condition.
+    schema:
+      $schema: https://json-schema.org/draft/2020-12/schema
+      type: object
+      properties:
+        configuration:
+          $ref: '#/$defs/configuration'
+          description: Optional. The environment variables that give the workload its NATS settings, such as NATS_URL.
+      $defs:
+        configuration:
+          type: object
+          oneOf:
+          - required:
+            - env
+            properties:
+              env:
+                $ref: '#/$defs/envList'
+                description: The environment variables that the workload reads.
+            additionalProperties: false
+          - required:
+            - alternatives
+            properties:
+              alternatives:
+                type: array
+                minItems: 2
+                items:
+                  type: object
+                  required:
+                  - env
+                  properties:
+                    env:
+                      $ref: '#/$defs/envList'
+                      description: One list of environment variables that works on its own.
+                  additionalProperties: false
+                description: Two or more lists of environment variables. The workload works with any one of them,
+                  for example either NATS_URL, or NATS_HOST and NATS_PORT.
+            additionalProperties: false
+          description: Either one list of environment variables (env), or two or more lists that the workload accepts
+            instead of each other (alternatives).
+        envList:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            $ref: '#/$defs/envInput'
+          description: A list of environment variables, each named once.
+        envInput:
+          type: object
+          required:
+          - property
+          - name
+          properties:
+            property:
+              enum:
+              - url
+              - hostname
+              - port
+              - username
+              - password
+              - token
+              - tls
+              - stream
+              - subject
+              - consumer
+              description: Which NATS setting the variable holds, such as url or password.
+            name:
+              type: string
+              pattern: ^[A-Za-z_][A-Za-z0-9_]*$
+              description: The name of the environment variable, such as NATS_URL.
+            sensitive:
+              type: boolean
+              description: true if the value is secret, such as a password or token.
+            required:
+              type: boolean
+              description: true if the workload cannot start without this variable.
+          additionalProperties: false
+          description: One environment variable and the NATS setting it holds.
+      description: The NATS settings that a workload reads from environment variables.
+  conditionFields:
+  - name: configuration
+    appliesToKinds:
+    - nats.service
+    appliesToInterfaceTypes:
+    - service
+    description: Optional. The environment variables that give the workload its NATS settings, such as NATS_URL.

@@ -46,8 +46,8 @@ extension; all older releases remain in the tree, immutable:
 | Amazon S3 | `https://runtimeconditions.io/extensions/aws/s3/0.3.0/runtimeconditions.extension.yaml` | [`catalog/aws/s3/`](catalog/aws/s3/) |
 | Amazon SQS | `https://runtimeconditions.io/extensions/aws/sqs/0.2.0/runtimeconditions.extension.yaml` | [`catalog/aws/sqs/`](catalog/aws/sqs/) |
 | AWS Secrets Manager | `https://runtimeconditions.io/extensions/aws/secrets-manager/0.1.0/runtimeconditions.extension.yaml` | [`catalog/aws/secrets-manager/`](catalog/aws/secrets-manager/) |
-| Kubernetes API | `https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml` | [`catalog/kubernetes/api/`](catalog/kubernetes/api/) |
-| NATS | `https://runtimeconditions.io/extensions/nats/service/0.2.0/runtimeconditions.extension.yaml` | [`catalog/nats/service/`](catalog/nats/service/) |
+| Kubernetes API | `https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml` | [`catalog/kubernetes/api/`](catalog/kubernetes/api/) |
+| NATS | `https://runtimeconditions.io/extensions/nats/service/0.3.0/runtimeconditions.extension.yaml` | [`catalog/nats/service/`](catalog/nats/service/) |
 | Kafka | `https://runtimeconditions.io/extensions/kafka/service/0.2.0/runtimeconditions.extension.yaml` | [`catalog/kafka/service/`](catalog/kafka/service/) |
 | RabbitMQ | `https://runtimeconditions.io/extensions/rabbitmq/service/0.2.0/runtimeconditions.extension.yaml` | [`catalog/rabbitmq/service/`](catalog/rabbitmq/service/) |
 | Google Analytics | `https://runtimeconditions.io/extensions/google/analytics/0.2.0/runtimeconditions.extension.yaml` | [`catalog/google/analytics/`](catalog/google/analytics/) |
@@ -57,7 +57,6 @@ extension; all older releases remain in the tree, immutable:
 ## Documentation
 
 - [Extension release and compatibility contract](EXTENSION_RELEASES.md): how extension identifiers stay immutable
-- [Service Operations Semantic Bridges](SERVICE_OPERATIONS_SEMANTIC_BRIDGES.md): the authoring contract for operation-oriented extensions
 - [Go bindings](docs/go-bindings.md): published modules, import paths, versions
 - [Local validation](docs/local-validation.md): run the checks and validate extensions locally
 - [Extension binding tooling](tooling/extension-bindings/README.md): how bindings are generated and published
@@ -80,8 +79,6 @@ The full list of Runtime Conditions repositories lives on the
   packages published from `bindings/`
 - [rc-demos](https://github.com/runtimeconditions/rc-demos): consumes the published Go, Java and Python
   bindings and validates Profiles that name these extension identifiers
-- [service-operations-inventories](https://github.com/runtimeconditions/service-operations-inventories):
-  fallback inventories that this repo's CI tests check out next to the repo
 
 ## Contributing
 

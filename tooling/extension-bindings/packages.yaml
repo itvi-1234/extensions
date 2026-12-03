@@ -354,20 +354,20 @@ packages:
         publicationMode: registry
         registryId: maven-central
   kubernetes-api:
-    rootExtension: https://runtimeconditions.io/extensions/kubernetes/api/0.1.0/runtimeconditions.extension.yaml
+    rootExtension: https://runtimeconditions.io/extensions/kubernetes/api/0.2.0/runtimeconditions.extension.yaml
     coreProfileSchemaVersion: 0.4.0
     languages:
       go:
         coordinate: runtimeconditions.io/x/kubernetes/api
         name: api
-        version: 0.1.1
+        version: 0.2.0
         sourceDirectory: bindings/kubernetes-api/go
         languageVersion: 1.25.0
         publicationMode: github-tag
       python:
         coordinate: runtimeconditions-kubernetes-api
         name: runtimeconditions_kubernetes_api
-        version: 0.1.0
+        version: 0.2.0
         sourceDirectory: bindings/kubernetes-api/python
         languageVersion: 3.12.10
         publicationMode: registry
@@ -375,7 +375,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/kubernetes-api'
         name: '@runtimeconditions/kubernetes-api'
-        version: 0.1.0
+        version: 0.2.0
         sourceDirectory: bindings/kubernetes-api/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -383,26 +383,26 @@ packages:
       java:
         coordinate: io.runtimeconditions.bindings:runtimeconditions-kubernetes-api
         name: io.runtimeconditions.bindings.kubernetesapi
-        version: 0.1.0
+        version: 0.2.0
         sourceDirectory: bindings/kubernetes-api/java
         languageVersion: 21.0.12
         publicationMode: registry
         registryId: maven-central
   nats-service:
-    rootExtension: https://runtimeconditions.io/extensions/nats/service/0.2.0/runtimeconditions.extension.yaml
+    rootExtension: https://runtimeconditions.io/extensions/nats/service/0.3.0/runtimeconditions.extension.yaml
     coreProfileSchemaVersion: 0.4.0
     languages:
       go:
         coordinate: runtimeconditions.io/x/nats/service
         name: service
-        version: 0.2.1
+        version: 0.3.0
         sourceDirectory: bindings/nats-service/go
         languageVersion: 1.25.0
         publicationMode: github-tag
       python:
         coordinate: runtimeconditions-nats-service
         name: runtimeconditions_nats_service
-        version: 0.2.0
+        version: 0.3.0
         sourceDirectory: bindings/nats-service/python
         languageVersion: 3.12.10
         publicationMode: registry
@@ -410,7 +410,7 @@ packages:
       typescript:
         coordinate: '@runtimeconditions/nats-service'
         name: '@runtimeconditions/nats-service'
-        version: 0.2.0
+        version: 0.3.0
         sourceDirectory: bindings/nats-service/typescript
         languageVersion: 20.19.6
         publicationMode: registry
@@ -418,7 +418,7 @@ packages:
       java:
         coordinate: io.runtimeconditions.bindings:runtimeconditions-nats-service
         name: io.runtimeconditions.bindings.natsservice
-        version: 0.1.0
+        version: 0.2.0
         sourceDirectory: bindings/nats-service/java
         languageVersion: 21.0.12
         publicationMode: registry

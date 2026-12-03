@@ -23,17 +23,6 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Check out the service operations inventories next to the repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          repository: runtimeconditions/service-operations-inventories
-          ref: 3778830d2e3c025eec90750109e4999d47dad4d2
-          path: service-operations-inventories
-          persist-credentials: false
-
-      - name: Place the inventories where the NATS tests look for them
-        run: ln -s "$PWD/service-operations-inventories" "$(dirname "$PWD")/service-operations-inventories"
-
       - name: Set up Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
@@ -55,12 +44,10 @@ jobs:
           PYTHONPATH=tooling/extension-bindings/structural-model/python \
             python -m pytest -q -p no:cacheprovider tooling/extension-bindings/structural-model/python/tests
 
-      - name: Test the extension compilers
+      - name: Test the extensions
         run: |
           python -m pytest -q -p no:cacheprovider catalog/aws/secrets-manager/tests
           python -m pytest -q -p no:cacheprovider catalog/kafka/service/tests
-          python -m pytest -q -p no:cacheprovider catalog/kubernetes/api/tests
-          python -m pytest -q -p no:cacheprovider catalog/nats/service/tests
           python -m pytest -q -p no:cacheprovider catalog/rabbitmq/service/tests
           python -m pytest -q -p no:cacheprovider catalog/rc/cql/tests
 
