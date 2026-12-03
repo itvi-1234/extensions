@@ -93,6 +93,41 @@ spec:
           - path: /healthz
             method: get
       ```
+
+      Example: a monitoring agent that lists the nodes of the cluster. Nodes belong to the whole cluster, so the
+      scope is cluster.
+
+      ```condition
+      kind: kubernetes.api
+      interface:
+        type: api
+        operations:
+          - verb: list
+            apiGroup: ""
+            apiVersion: v1
+            resource: nodes
+            scope: cluster
+      ```
+
+      Example: an app that asks cert-manager for a TLS certificate. Certificate is a custom resource (CRD), and it
+      is declared the same way as a built-in resource: with its group, version and plural name.
+
+      ```condition
+      kind: kubernetes.api
+      interface:
+        type: api
+        operations:
+          - verb: create
+            apiGroup: cert-manager.io
+            apiVersion: v1
+            resource: certificates
+            scope: namespaced
+          - verb: get
+            apiGroup: cert-manager.io
+            apiVersion: v1
+            resource: certificates
+            scope: namespaced
+      ```
   interfaceFields:
   - name: operations
     targetKind: kubernetes.api

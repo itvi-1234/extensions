@@ -72,6 +72,73 @@ spec:
             name: NATS_URL
             required: true
       ```
+
+      Example: a service that listens to every order event, and asks the pricing service for a price. The
+      subscription uses the wildcard orders.>, which matches orders.created, orders.paid and so on. Asking for a
+      price is a request, not a publish, because the service waits for a reply.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+          - resource: subject
+            action: subscribe
+            subject: orders.>
+          - resource: subject
+            action: request
+            subject: pricing.get
+      ```
+
+      Example: a setup job that creates a stream for all order events, and an object store where it saves
+      invoices.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+          - resource: stream
+            action: create
+            name: ORDERS
+            subjects:
+              - orders.>
+          - resource: object_store
+            action: create
+            bucket: invoices
+          - resource: object_store
+            action: write
+            bucket: invoices
+      ```
+
+      Example: a client that works with either one full address in NATS_URL, or a host and port in NATS_HOST and
+      NATS_PORT. Each list under alternatives works on its own.
+
+      ```condition
+      kind: nats.service
+      interface:
+        type: service
+        operations:
+          - resource: connection
+            action: connect
+      configuration:
+        alternatives:
+          - env:
+              - property: url
+                name: NATS_URL
+                required: true
+          - env:
+              - property: hostname
+                name: NATS_HOST
+                required: true
+              - property: port
+                name: NATS_PORT
+                required: true
+      ```
   interfaceFields:
   - name: operations
     targetKind: nats.service
