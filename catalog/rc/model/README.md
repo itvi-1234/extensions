@@ -24,18 +24,25 @@ The first release is [`0.1.0`](releases/0.1.0/runtimeconditions.extension.yaml).
 | `gemini_interactions` | Gemini Interactions API, `POST /v1beta/interactions` | `capabilities`, `minContextTokens` |
 | `bedrock_converse` | Amazon Bedrock `Converse` and `ConverseStream` | `capabilities`, `minContextTokens` |
 | `openai_embeddings` | OpenAI Embeddings, `POST /v1/embeddings` | `dimensions` |
+| `gemini_embed_content` | Gemini API `embedContent` and `batchEmbedContents` | `dimensions` |
 
 Each interface type has its own schema, so a field can only be used where it
-makes sense. For example, `dimensions` is accepted only on `openai_embeddings`.
+makes sense. For example, `dimensions` is accepted only on `openai_embeddings`
+and `gemini_embed_content`.
+
+Every interface type also accepts the optional `configuration` field, which
+names the environment variables that hold the settings for the model. See
+[Configuration](#configuration).
 
 ## Example: a support assistant
 
 A support assistant chats with users through the Anthropic Messages API. The
 model must be able to call tools and stream its answer, and the assistant needs
-a context window of at least 200,000 tokens. It also searches old tickets, so it
-turns text into vectors with the OpenAI Embeddings API. Its vector database
-stores vectors with 1536 numbers. It uses two models, so it declares two
-Conditions, each with a name:
+a context window of at least 200,000 tokens. It reads its API key from
+`ANTHROPIC_API_KEY`, and cannot start without it. It also searches old tickets,
+so it turns text into vectors with the OpenAI Embeddings API. Its vector
+database stores vectors with 1536 numbers. It uses two models, so it declares
+two Conditions, each with a name:
 
 ```yaml
 - name: chat-model
@@ -44,6 +51,12 @@ Conditions, each with a name:
     type: anthropic_messages
     capabilities: [tool_use, streaming]
     minContextTokens: 200000
+  configuration:
+    env:
+      - property: apiKey
+        name: ANTHROPIC_API_KEY
+        sensitive: true
+        required: true
 - name: embedding-model
   kind: rc.model
   interface:
@@ -70,6 +83,12 @@ conditions:
       type: anthropic_messages
       capabilities: [tool_use, streaming]
       minContextTokens: 200000
+    configuration:
+      env:
+        - property: apiKey
+          name: ANTHROPIC_API_KEY
+          sensitive: true
+          required: true
   - name: embedding-model
     kind: rc.model
     interface:
@@ -130,8 +149,8 @@ fulfill it, and tells you when it does not. These values are known:
 `audio_input` is not listed for `openai_responses` and `anthropic_messages`,
 because those APIs do not take audio input today.
 
-`capabilities` is not part of `openai_embeddings`: an embedding model only
-turns input into vectors.
+`capabilities` is not part of `openai_embeddings` or `gemini_embed_content`:
+an embedding model only turns input into vectors.
 
 ## Context window
 
@@ -142,23 +161,66 @@ like `minMemoryMiB` in the [GPU extension](../gpu/): the workload knows how
 much it needs (for example, because it sends whole documents in one request),
 and the platform knows which models it can offer.
 
-`openai_embeddings` has no `minContextTokens`. An embedding model has a limit
-on the size of each input, but the workload controls that itself when it splits
-text into pieces before it sends them.
+`openai_embeddings` and `gemini_embed_content` have no `minContextTokens`. An
+embedding model has a limit on the size of each input, but the workload
+controls that itself when it splits text into pieces before it sends them.
 
 ## Dimensions
 
 `dimensions` is how many numbers each embedding vector must have. Set it when
 your workload keeps the vectors in a vector database with a fixed size: the two
-must match, or the database rejects the vectors. With the OpenAI Embeddings
-API, the platform can ask a model that supports it for shorter vectors, or pick
-a model whose vectors already have this size. Leave it out to use the model's
-own size. A vector database extension is planned, and its size should match
-this field.
+must match, or the database rejects the vectors. Both embedding APIs let a
+request ask a model that supports it for shorter vectors: the OpenAI Embeddings
+API calls this `dimensions`, and the Gemini API calls it `outputDimensionality`.
+The platform can also pick a model whose vectors already have this size. Leave
+it out to use the model's own size. A vector database extension is planned, and
+its size should match this field.
+
+## Configuration
+
+`configuration` is optional. It says which environment variables give the
+workload its settings for the model, such as the address of the API and the API
+key. It lists only the names of the variables, never their values. The platform
+finds the values and puts them in those variables. It works the same way as
+`configuration` in the [NATS extension](../../nats/service/).
+
+Each entry under `env` has:
+
+- `property`: which setting the variable holds, such as `apiKey`.
+- `name`: the name of the environment variable, such as `OPENAI_API_KEY`.
+- `sensitive` (optional): `true` if the value is secret, such as an API key.
+- `required` (optional): `true` if the workload cannot start without this
+  variable.
+
+If the workload accepts more than one set of variables, use `alternatives`
+instead of `env`: two or more lists, each of which works on its own. For
+example, the Google Gen AI SDKs read the API key from either `GEMINI_API_KEY`
+or `GOOGLE_API_KEY`.
+
+The settings that each interface type accepts, and the variables that the
+official SDKs read by default:
+
+| Interface types | `property` | Default variable |
+| --- | --- | --- |
+| `openai_chat_completions`, `openai_responses`, `openai_embeddings` | `baseUrl` | `OPENAI_BASE_URL` |
+| | `apiKey` | `OPENAI_API_KEY` |
+| | `organization` | `OPENAI_ORG_ID` |
+| | `project` | `OPENAI_PROJECT_ID` |
+| `anthropic_messages` | `baseUrl` | `ANTHROPIC_BASE_URL` |
+| | `apiKey` | `ANTHROPIC_API_KEY` |
+| `gemini_generate_content`, `gemini_interactions`, `gemini_embed_content` | `baseUrl` | `GOOGLE_GEMINI_BASE_URL` |
+| | `apiKey` | `GEMINI_API_KEY` or `GOOGLE_API_KEY` |
+| `bedrock_converse` | `region` | `AWS_REGION` (the AWS SDK for Python reads `AWS_DEFAULT_REGION`) |
+| | `apiKey` | `AWS_BEARER_TOKEN_BEDROCK` (an Amazon Bedrock API key) |
+| | `baseUrl` | `AWS_ENDPOINT_URL_BEDROCK_RUNTIME` |
+
+You can use any variable name. The names above are only the ones that the SDKs
+read when your code does not say otherwise. For `bedrock_converse`, leave out
+`apiKey` if the workload signs its requests with other AWS credentials.
 
 ## What this extension does not say
 
-It does not name a model, a provider, an address, API keys or other
-credentials, rate limits, prices or regions. The platform decides those. It
-also does not say how the workload gets the address and key of the model; for
-now, the platform passes them in a way it chooses.
+It does not name a model or a provider, and it does not hold an address, API
+keys or other credentials, rate limits, prices or regions. The platform decides
+those. The `configuration` field only says which environment variables the
+workload reads them from.

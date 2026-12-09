@@ -13,6 +13,12 @@ conditions:
       type: anthropic_messages
       capabilities: [tool_use, streaming]
       minContextTokens: 200000
+    configuration:
+      env:
+        - property: apiKey
+          name: ANTHROPIC_API_KEY
+          sensitive: true
+          required: true
   - name: embedding-model
     kind: rc.model
     interface:

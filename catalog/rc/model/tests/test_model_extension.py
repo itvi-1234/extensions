@@ -23,7 +23,24 @@ GENERATION_TYPES = [
     "gemini_interactions",
     "bedrock_converse",
 ]
-EMBEDDING_TYPES = ["openai_embeddings"]
+EMBEDDING_TYPES = ["openai_embeddings", "gemini_embed_content"]
+OPENAI_SETTINGS = {"baseUrl", "apiKey", "organization", "project"}
+CONFIGURATION_SETTINGS = {
+    "openai_chat_completions": OPENAI_SETTINGS,
+    "openai_responses": OPENAI_SETTINGS,
+    "openai_embeddings": OPENAI_SETTINGS,
+    "anthropic_messages": {"baseUrl", "apiKey"},
+    "gemini_generate_content": {"baseUrl", "apiKey"},
+    "gemini_interactions": {"baseUrl", "apiKey"},
+    "gemini_embed_content": {"baseUrl", "apiKey"},
+    "bedrock_converse": {"region", "apiKey", "baseUrl"},
+}
+ALL_SETTINGS = set().union(*CONFIGURATION_SETTINGS.values())
+KEY = {"property": "apiKey", "name": "MODEL_KEY"}
+CONFIGURATION_FIELDS = [
+    "configuration.env[].property",
+    "configuration.alternatives[].env[].property",
+]
 KNOWN_CAPABILITIES = {
     "vision",
     "tool_use",
@@ -44,19 +61,47 @@ def release():
     return read_yaml(RELEASE)
 
 
+class TypeValidator:
+    """Checks a Condition against every schema that applies to one interface type."""
+
+    def __init__(self, schemas):
+        self.validators = [Draft202012Validator(schema) for schema in schemas]
+
+    def validate(self, document):
+        for validator in self.validators:
+            validator.validate(document)
+
+    def is_valid(self, document):
+        return all(validator.is_valid(document) for validator in self.validators)
+
+
 @pytest.fixture(scope="module")
-def validators(release):
+def schema_ids(release):
     result = {}
     for entry in release["spec"]["schemas"]:
         assert entry["appliesToKind"] == "rc.model"
-        assert entry["appliesToInterfaceType"] not in result
         Draft202012Validator.check_schema(entry["schema"])
-        result[entry["appliesToInterfaceType"]] = Draft202012Validator(entry["schema"])
+        result.setdefault(entry["appliesToInterfaceType"], []).append(entry["id"])
     return result
 
 
-def condition(interface_type, **fields):
-    return {"kind": "rc.model", "interface": {"type": interface_type, **fields}}
+@pytest.fixture(scope="module")
+def validators(release):
+    schemas = {}
+    for entry in release["spec"]["schemas"]:
+        schemas.setdefault(entry["appliesToInterfaceType"], []).append(entry["schema"])
+    return {name: TypeValidator(items) for name, items in schemas.items()}
+
+
+def condition(interface_type, configuration=None, **fields):
+    result = {"kind": "rc.model", "interface": {"type": interface_type, **fields}}
+    if configuration is not None:
+        result["configuration"] = configuration
+    return result
+
+
+def env(*pairs):
+    return [{"property": prop, "name": name} for prop, name in pairs]
 
 
 def test_release_identity_and_package_registration(release):
@@ -74,10 +119,13 @@ def test_release_identity_and_package_registration(release):
     assert set(package["languages"]) == {"go", "python", "typescript", "java"}
 
 
-def test_every_interface_type_has_exactly_one_schema(release, validators):
+def test_every_interface_type_has_an_interface_and_a_configuration_schema(release, schema_ids):
     declared = {entry["name"] for entry in release["spec"]["interfaceTypes"]}
     assert declared == set(GENERATION_TYPES + EMBEDDING_TYPES)
-    assert set(validators) == declared
+    assert set(schema_ids) == declared
+    for interface_type, ids in schema_ids.items():
+        base = "rc-model-" + interface_type.replace("_", "-")
+        assert sorted(ids) == [base, base + "-configuration"]
 
 
 @pytest.mark.parametrize("interface_type", GENERATION_TYPES + EMBEDDING_TYPES)
@@ -125,13 +173,14 @@ def test_dimensions_only_on_embeddings(validators, interface_type):
     )
 
 
-def test_embeddings_accept_dimensions_only(validators):
-    embeddings = validators["openai_embeddings"]
-    embeddings.validate(condition("openai_embeddings", dimensions=1536))
+@pytest.mark.parametrize("interface_type", EMBEDDING_TYPES)
+def test_embeddings_accept_dimensions_only(validators, interface_type):
+    embeddings = validators[interface_type]
+    embeddings.validate(condition(interface_type, dimensions=1536))
     for dimensions in (0, -1, 1.5, "1536"):
-        assert not embeddings.is_valid(condition("openai_embeddings", dimensions=dimensions))
-    assert not embeddings.is_valid(condition("openai_embeddings", capabilities=["vision"]))
-    assert not embeddings.is_valid(condition("openai_embeddings", minContextTokens=8192))
+        assert not embeddings.is_valid(condition(interface_type, dimensions=dimensions))
+    assert not embeddings.is_valid(condition(interface_type, capabilities=["vision"]))
+    assert not embeddings.is_valid(condition(interface_type, minContextTokens=8192))
 
 
 @pytest.mark.parametrize("interface_type", GENERATION_TYPES + EMBEDDING_TYPES)
@@ -143,16 +192,95 @@ def test_rejects_model_names_and_connection_settings(validators, interface_type,
 
 
 @pytest.mark.parametrize("interface_type", GENERATION_TYPES)
-def test_schema_checks_its_own_type(validators, interface_type):
-    other = "openai_embeddings"
+@pytest.mark.parametrize("other", EMBEDDING_TYPES)
+def test_schema_checks_its_own_type(validators, interface_type, other):
     assert not validators[interface_type].is_valid(condition(other))
     assert not validators[other].is_valid(condition(interface_type))
 
 
 def test_condition_fields_from_other_extensions_are_allowed(validators):
     validators["openai_chat_completions"].validate(
-        {**condition("openai_chat_completions"), "configuration": {"env": []}}
+        {**condition("openai_chat_completions"), "replicas": 3}
     )
+
+
+@pytest.mark.parametrize("interface_type", GENERATION_TYPES + EMBEDDING_TYPES)
+def test_configuration_accepts_every_setting_of_its_type(validators, interface_type):
+    settings = sorted(CONFIGURATION_SETTINGS[interface_type])
+    entries = [
+        {
+            "property": prop,
+            "name": "MODEL_" + prop.upper(),
+            "sensitive": prop == "apiKey",
+            "required": True,
+        }
+        for prop in settings
+    ]
+    validators[interface_type].validate(condition(interface_type, {"env": entries}))
+    validators[interface_type].validate(
+        condition(interface_type, {"alternatives": [{"env": entries[:1]}, {"env": entries}]})
+    )
+
+
+@pytest.mark.parametrize("interface_type", GENERATION_TYPES + EMBEDDING_TYPES)
+def test_configuration_rejects_settings_of_other_types(validators, interface_type):
+    others = sorted(ALL_SETTINGS - CONFIGURATION_SETTINGS[interface_type])
+    for prop in others + ["url", "model", "token"]:
+        configuration = {"env": env((prop, "MODEL_SETTING"))}
+        assert not validators[interface_type].is_valid(condition(interface_type, configuration))
+        alternatives = {"alternatives": [configuration, {"env": env(("apiKey", "MODEL_KEY"))}]}
+        assert not validators[interface_type].is_valid(condition(interface_type, alternatives))
+
+
+@pytest.mark.parametrize("interface_type", GENERATION_TYPES + EMBEDDING_TYPES)
+@pytest.mark.parametrize(
+    "configuration",
+    [
+        {},
+        {"env": []},
+        {"env": [{"property": "apiKey"}]},
+        {"env": [{"name": "MODEL_KEY"}]},
+        {"env": [{"property": "apiKey", "name": ""}]},
+        {"env": [{"property": "apiKey", "name": "1KEY"}]},
+        {"env": [{"property": "apiKey", "name": "MODEL KEY"}]},
+        {"env": [{"property": "apiKey", "name": "MODEL_KEY", "value": "secret"}]},
+        {"env": [{"property": "apiKey", "name": "MODEL_KEY", "sensitive": "yes"}]},
+        {"env": [{"property": "apiKey", "name": "MODEL_KEY", "required": "yes"}]},
+        {"env": [KEY, KEY]},
+        {"env": [{"property": "apiKey", "name": "MODEL_KEY"}], "alternatives": []},
+        {"alternatives": [{"env": [{"property": "apiKey", "name": "MODEL_KEY"}]}]},
+        {"alternatives": [{"env": [{"property": "apiKey", "name": "A"}]}, {"env": []}]},
+        {"alternatives": [{"env": [KEY]}, KEY]},
+        {"apiKey": "MODEL_KEY"},
+        ["MODEL_KEY"],
+        "MODEL_KEY",
+    ],
+)
+def test_configuration_rejects_bad_shapes(validators, interface_type, configuration):
+    assert not validators[interface_type].is_valid(condition(interface_type, configuration))
+
+
+def test_configuration_settings_are_listed_for_every_type(release):
+    spec = release["spec"]
+    for interface_type, settings in CONFIGURATION_SETTINGS.items():
+        schema = next(
+            entry["schema"]
+            for entry in spec["schemas"]
+            if entry["id"] == "rc-model-" + interface_type.replace("_", "-") + "-configuration"
+        )
+        assert set(schema["$defs"]["envInput"]["properties"]["property"]["enum"]) == settings
+        for field in CONFIGURATION_FIELDS:
+            [domain] = [
+                entry
+                for entry in spec["fieldValues"]
+                if entry["field"] == field and entry["targetType"] == interface_type
+            ]
+            assert set(domain["values"]) == settings
+            assert set(domain["valueDescriptions"]) == settings
+    [field] = spec["conditionFields"]
+    assert field["name"] == "configuration"
+    assert field["appliesToKinds"] == ["rc.model"]
+    assert set(field["appliesToInterfaceTypes"]) == set(CONFIGURATION_SETTINGS)
 
 
 def test_known_capabilities_are_listed_for_every_generation_type(release, validators):
@@ -200,3 +328,5 @@ def test_readme_examples_match_profiles(release, validators):
         assert profile["conditions"] == declarations
         for declaration in declarations:
             validators[declaration["interface"]["type"]].validate(declaration)
+    profiles = blocks[1::2]
+    assert any("configuration" in item for profile in profiles for item in profile["conditions"])
